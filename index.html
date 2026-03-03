@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажер позовних заяв — Олена Фонова</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+
+:root{
+  --bg:#f4f6f2; --surface:#fff; --surf2:#f0f4ee; --border:#dde5d8;
+  --text:#1a2318; --muted:#6b7e65;
+  --acc:#2d6a4f; --acc2:#52b788; --acc3:#d8f3dc;
+  --comm:#1e40af; --comm2:#3b82f6; --comm3:#dbeafe;   /* господарський — синій */
+  --civ:#7c3aed;  --civ2:#a78bfa;  --civ3:#ede9fe;    /* цивільний — фіолетовий */
+  --good:#16a34a; --warn:#b45309; --bad:#dc2626;
+  --good-bg:#f0fdf4; --good-br:#86efac;
+  --warn-bg:#fffbeb; --warn-br:#fde68a;
+  --bad-bg:#fef2f2;  --bad-br:#fecaca;
+  --shadow:0 2px 12px rgba(45,106,79,0.08);
+  --shadow-lg:0 8px 32px rgba(45,106,79,0.14);
+}
+
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;line-height:1.6;}
+
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0.02;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:180px;
+}
+
+.wrap{max-width:960px;margin:0 auto;padding:0 24px 80px;position:relative;z-index:1;}
+
+/* ── HEADER ── */
+.header{padding:48px 0 36px;border-bottom:1px solid var(--border);margin-bottom:36px;}
+.header-top{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:20px;}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:2px;color:var(--acc2);text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.eyebrow::before{content:'';width:24px;height:1px;background:var(--acc2);}
+h1{font-family:'DM Serif Display',serif;font-size:clamp(1.7rem,4vw,2.6rem);font-weight:400;line-height:1.15;max-width:560px;}
+h1 em{font-style:italic;color:var(--acc);}
+.header-desc{font-size:0.93rem;color:var(--muted);line-height:1.7;margin-top:10px;max-width:480px;}
+.header-stats{display:flex;gap:14px;flex-wrap:wrap;}
+.stat-pill{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 18px;text-align:center;min-width:80px;box-shadow:var(--shadow);}
+.stat-n{font-family:'DM Serif Display',serif;font-size:1.9rem;color:var(--acc);line-height:1;}
+.stat-l{font-size:10px;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:1px;}
+
+/* ── PROCESS SWITCHER ── */
+.process-switcher{display:flex;gap:0;margin-bottom:32px;border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);}
+.proc-btn{flex:1;padding:16px 20px;border:none;background:var(--surface);cursor:pointer;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;color:var(--muted);transition:all 0.25s;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px;}
+.proc-btn:first-child{border-right:1px solid var(--border);}
+.proc-btn .proc-icon{font-size:1.5rem;}
+.proc-btn .proc-name{font-size:13px;font-weight:700;}
+.proc-btn .proc-code{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1px;opacity:0.6;}
+.proc-btn.active-comm{background:var(--comm3);color:var(--comm);border-bottom:3px solid var(--comm);}
+.proc-btn.active-civ {background:var(--civ3); color:var(--civ); border-bottom:3px solid var(--civ);}
+.proc-btn:not(.active-comm):not(.active-civ):hover{background:var(--surf2);}
+
+/* ── NOTICE BANNER ── */
+.notice{border-radius:12px;padding:14px 18px;margin-bottom:28px;display:flex;gap:12px;align-items:flex-start;font-size:13px;line-height:1.6;animation:fadeUp 0.3s ease;}
+.notice-comm{background:var(--comm3);border:1px solid var(--comm2);color:var(--comm);}
+.notice-civ {background:var(--civ3); border:1px solid var(--civ2); color:var(--civ);}
+.notice-icon{font-size:1.2rem;flex-shrink:0;margin-top:1px;}
+.notice strong{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px;}
+
+/* ── SECTION LABEL ── */
+.sec-label{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;letter-spacing:2px;color:var(--acc2);text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:10px;}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--border);}
+.sec-label.comm{color:var(--comm);}
+.sec-label.comm::after{background:var(--comm3);}
+.sec-label.civ{color:var(--civ);}
+.sec-label.civ::after{background:var(--civ3);}
+
+/* ── SCENARIO CARDS ── */
+.scenarios-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-bottom:28px;}
+.sc-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;cursor:pointer;transition:all 0.2s;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+.sc-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--border);transition:background 0.2s;}
+.sc-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);}
+.sc-card.active-comm{border-color:var(--comm2);background:#f0f7ff;box-shadow:0 0 0 2px var(--comm2);}
+.sc-card.active-comm::before{background:var(--comm2);}
+.sc-card.active-civ {border-color:var(--civ2); background:#f5f3ff;box-shadow:0 0 0 2px var(--civ2);}
+.sc-card.active-civ::before{background:var(--civ2);}
+.sc-num{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--muted);margin-bottom:6px;}
+.sc-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px;line-height:1.4;}
+.sc-parties{font-size:11px;color:var(--muted);line-height:1.5;}
+.sc-tag{display:inline-block;font-size:9px;font-weight:700;padding:2px 8px;border-radius:100px;margin-top:8px;text-transform:uppercase;letter-spacing:0.5px;}
+.sc-tag-comm{background:var(--comm3);color:var(--comm);}
+.sc-tag-civ{background:var(--civ3);color:var(--civ);}
+
+/* ── SCENARIO DESC ── */
+.sc-desc-box{display:none;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:24px;animation:fadeUp 0.3s ease;box-shadow:var(--shadow);}
+.sc-desc-box.show{display:block;}
+.sc-desc-box.comm-active{border-color:var(--comm2);border-left:4px solid var(--comm);}
+.sc-desc-box.civ-active {border-color:var(--civ2); border-left:4px solid var(--civ);}
+.sc-desc-label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;}
+.sc-desc-label.comm{color:var(--comm);}
+.sc-desc-label.civ{color:var(--civ);}
+.sc-desc-text{font-size:14px;color:var(--text);line-height:1.7;margin-bottom:12px;}
+.sc-req{margin-top:12px;padding:12px 16px;border-radius:10px;font-size:13px;line-height:1.6;}
+.sc-req.comm{background:var(--comm3);color:var(--comm);border:1px solid rgba(59,130,246,0.2);}
+.sc-req.civ{background:var(--civ3);color:var(--civ);border:1px solid rgba(167,139,250,0.2);}
+.sc-req strong{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:4px;}
+
+/* ── INPUT ── */
+.input-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:26px;box-shadow:var(--shadow);margin-bottom:20px;}
+.input-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.input-title{font-size:14px;font-weight:600;color:var(--text);}
+.char-badge{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);background:var(--surf2);border:1px solid var(--border);border-radius:100px;padding:3px 10px;}
+.char-badge span{color:var(--acc);font-weight:600;}
+
+textarea{width:100%;min-height:200px;resize:vertical;border:1px solid var(--border);border-radius:10px;background:var(--surf2);color:var(--text);font-family:'Inter',sans-serif;font-size:13.5px;line-height:1.8;padding:16px;outline:none;transition:all 0.2s;}
+textarea:focus{border-color:var(--acc2);box-shadow:0 0 0 3px var(--acc3);background:#fff;}
+textarea::placeholder{color:var(--muted);}
+
+.hints-label{font-size:11px;font-weight:600;color:var(--muted);margin:14px 0 8px;text-transform:uppercase;letter-spacing:0.5px;}
+.hints-row{display:flex;gap:6px;flex-wrap:wrap;}
+.hint-chip{font-size:11px;font-weight:500;padding:5px 12px;border:1px solid var(--border);background:var(--surf2);color:var(--muted);cursor:pointer;transition:all 0.18s;border-radius:100px;}
+.hint-chip:hover{border-color:var(--acc2);color:var(--acc);background:var(--acc3);}
+
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center;}
+.btn-primary{font-size:13px;font-weight:600;padding:10px 26px;border-radius:100px;border:none;background:var(--acc);color:#fff;cursor:pointer;transition:all 0.2s;box-shadow:0 2px 8px rgba(45,106,79,0.25);}
+.btn-primary:hover{background:#1e4d38;transform:translateY(-1px);box-shadow:var(--shadow-lg);}
+.btn-primary:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+.btn-primary.comm{background:var(--comm);}
+.btn-primary.comm:hover{background:#1e3a8a;}
+.btn-primary.civ{background:var(--civ);}
+.btn-primary.civ:hover{background:#5b21b6;}
+.btn-sec{font-size:13px;font-weight:500;padding:10px 18px;border-radius:100px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;transition:all 0.2s;}
+.btn-sec:hover{border-color:var(--bad);color:var(--bad);}
+.hint-txt{font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+
+/* ── LOADING ── */
+.loading-card{display:none;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:32px;margin-bottom:24px;box-shadow:var(--shadow);text-align:center;}
+.loading-card.show{display:block;animation:fadeUp 0.3s ease;}
+.load-title{font-family:'DM Serif Display',serif;font-size:1.15rem;color:var(--text);margin-bottom:20px;}
+.prog-track{height:5px;background:var(--surf2);border-radius:100px;overflow:hidden;margin-bottom:20px;border:1px solid var(--border);}
+.prog-fill{height:100%;border-radius:100px;width:0%;transition:width 0.5s ease;}
+.prog-fill.comm{background:linear-gradient(90deg,var(--comm),var(--comm2));}
+.prog-fill.civ{background:linear-gradient(90deg,var(--civ),var(--civ2));}
+.load-steps{display:flex;flex-direction:column;gap:8px;text-align:left;max-width:380px;margin:0 auto;}
+.ls{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);opacity:0.4;transition:all 0.3s;}
+.ls.active{opacity:1;font-weight:600;}
+.ls.active.comm{color:var(--comm);}
+.ls.active.civ{color:var(--civ);}
+.ls.done{opacity:0.5;color:var(--acc2);}
+.ls-dot{width:7px;height:7px;border-radius:50%;border:2px solid currentColor;flex-shrink:0;transition:all 0.3s;}
+.ls.active .ls-dot{background:currentColor;box-shadow:0 0 6px currentColor;}
+.ls.done .ls-dot{background:var(--acc2);border-color:var(--acc2);}
+
+/* ── RESULT ── */
+.result-card{display:none;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:30px;margin-bottom:24px;box-shadow:var(--shadow);}
+.result-card.show{display:block;animation:fadeUp 0.5s ease;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+
+/* score hero */
+.score-hero{display:flex;align-items:center;gap:24px;padding-bottom:22px;margin-bottom:22px;border-bottom:1px solid var(--border);flex-wrap:wrap;}
+.score-circle{width:90px;height:90px;border-radius:50%;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border:3px solid var(--border);}
+.score-circle.great{border-color:var(--good);background:var(--good-bg);}
+.score-circle.good{border-color:var(--acc2);background:var(--acc3);}
+.score-circle.ok{border-color:var(--warn);background:var(--warn-bg);}
+.score-circle.low{border-color:var(--bad);background:var(--bad-bg);}
+.score-num{font-family:'DM Serif Display',serif;font-size:2rem;line-height:1;}
+.score-circle.great .score-num{color:var(--good);}
+.score-circle.good  .score-num{color:var(--acc);}
+.score-circle.ok    .score-num{color:var(--warn);}
+.score-circle.low   .score-num{color:var(--bad);}
+.score-max{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);}
+.score-info{flex:1;min-width:200px;}
+.score-level{display:inline-block;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:4px 12px;border-radius:100px;margin-bottom:8px;font-family:'JetBrains Mono',monospace;}
+.score-level.great{background:var(--good-bg);color:var(--good);border:1px solid var(--good-br);}
+.score-level.good{background:var(--acc3);color:var(--acc);border:1px solid var(--acc2);}
+.score-level.ok{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-br);}
+.score-level.low{background:var(--bad-bg);color:var(--bad);border:1px solid var(--bad-br);}
+.score-verdict{font-size:15px;font-weight:600;color:var(--text);line-height:1.5;margin-bottom:5px;}
+.score-sub{font-size:13px;color:var(--muted);line-height:1.6;}
+
+/* criteria */
+.crit-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:22px;}
+.crit-card{background:var(--surf2);border:1px solid var(--border);border-radius:10px;padding:14px;}
+.crit-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.crit-name{font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;font-family:'JetBrains Mono',monospace;}
+.crit-sn{font-family:'DM Serif Display',serif;font-size:1.3rem;}
+.crit-bar-wrap{height:4px;background:var(--border);border-radius:100px;overflow:hidden;margin-bottom:7px;}
+.crit-bar{height:100%;border-radius:100px;transition:width 1.2s cubic-bezier(0.23,1,0.32,1);}
+.bar-great{background:linear-gradient(90deg,var(--good),var(--acc2));}
+.bar-good{background:var(--acc2);}
+.bar-ok{background:var(--warn);}
+.bar-low{background:var(--bad);}
+.crit-com{font-size:11px;color:var(--muted);line-height:1.4;}
+
+/* analysis */
+.analysis-box{background:var(--surf2);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:20px;font-size:13px;color:var(--text);line-height:1.7;}
+
+/* pc */
+.pc-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px;}
+.pc-box{border-radius:10px;padding:16px;}
+.pc-box.pros{background:var(--good-bg);border:1px solid var(--good-br);}
+.pc-box.cons{background:var(--bad-bg);border:1px solid var(--bad-br);}
+.pc-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;font-family:'JetBrains Mono',monospace;}
+.pc-box.pros .pc-title{color:var(--good);}
+.pc-box.cons .pc-title{color:var(--bad);}
+.pc-list{list-style:none;display:flex;flex-direction:column;gap:6px;}
+.pc-list li{font-size:12.5px;color:var(--text);line-height:1.4;display:flex;gap:7px;align-items:flex-start;}
+.pc-list li::before{flex-shrink:0;font-size:11px;margin-top:2px;}
+.pros .pc-list li::before{content:'✓';color:var(--good);font-weight:700;}
+.cons .pc-list li::before{content:'✗';color:var(--bad);font-weight:700;}
+
+/* improved */
+.improved-wrap{position:relative;}
+.improved-box{background:#fff;border:2px solid var(--acc2);border-radius:10px;padding:20px;font-family:'JetBrains Mono',monospace;font-size:11.5px;line-height:1.9;color:var(--text);white-space:pre-wrap;word-break:break-word;box-shadow:0 0 0 3px var(--acc3);}
+.improved-box.comm-box{border-color:var(--comm2);box-shadow:0 0 0 3px var(--comm3);}
+.improved-box.civ-box{border-color:var(--civ2);box-shadow:0 0 0 3px var(--civ3);}
+.copy-btn{position:absolute;top:10px;right:10px;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;background:var(--acc3);border:1px solid var(--acc2);color:var(--acc);padding:5px 12px;border-radius:100px;cursor:pointer;transition:all 0.2s;}
+.copy-btn:hover{background:var(--acc);color:#fff;}
+.copy-btn.comm{background:var(--comm3);border-color:var(--comm2);color:var(--comm);}
+.copy-btn.comm:hover{background:var(--comm);color:#fff;}
+.copy-btn.civ{background:var(--civ3);border-color:var(--civ2);color:var(--civ);}
+.copy-btn.civ:hover{background:var(--civ);color:#fff;}
+
+/* history */
+.hist-list{display:flex;flex-direction:column;gap:8px;margin-top:4px;}
+.hist-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:14px;transition:all 0.2s;box-shadow:var(--shadow);}
+.hist-item:hover{border-color:var(--acc2);transform:translateX(3px);}
+.hist-score{font-family:'DM Serif Display',serif;font-size:1.2rem;min-width:40px;text-align:center;flex-shrink:0;}
+.hist-info{flex:1;min-width:0;}
+.hist-sc{font-size:11px;font-weight:600;color:var(--text);}
+.hist-proc{font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+.hist-time{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);flex-shrink:0;}
+
+footer{text-align:center;padding:28px 0 8px;border-top:1px solid var(--border);margin-top:20px;font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+footer strong{color:var(--acc);}
+
+@media(max-width:640px){
+  .pc-grid{grid-template-columns:1fr;}
+  .score-hero{flex-direction:column;align-items:flex-start;}
+  .process-switcher{flex-direction:column;}
+  .proc-btn:first-child{border-right:none;border-bottom:1px solid var(--border);}
+  .scenarios-grid{grid-template-columns:1fr;}
+}
+
+/* ── METHODICAL TIPS PANEL ── */
+.tips-toggle-row{display:flex;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+.tips-toggle-btn{display:flex;align-items:center;gap:7px;font-family:var(--font-mono,monospace);font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:8px 18px;border-radius:100px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;transition:all .2s;}
+.tips-toggle-btn:hover{border-color:var(--acc2);color:var(--acc);background:var(--acc3);}
+.tips-toggle-btn.open{background:var(--acc);color:var(--acc-text,#fff);border-color:var(--acc);}
+.tips-toggle-btn svg{width:14px;height:14px;flex-shrink:0;transition:transform .3s;}
+.tips-toggle-btn.open svg{transform:rotate(180deg);}
+[data-theme="cyber"] .tips-toggle-btn{border-radius:2px;}
+
+.tips-panel{display:none;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius,14px);padding:0;margin-bottom:28px;box-shadow:var(--shadow);overflow:hidden;animation:fadeUp .3s ease;}
+.tips-panel.open{display:block;}
+[data-theme="cyber"] .tips-panel{border-radius:2px;}
+.tips-panel::before{content:'';display:block;height:3px;background:var(--prog,linear-gradient(90deg,var(--acc),var(--acc2)));}
+
+.tips-inner{padding:24px;}
+.tips-tabs{display:flex;gap:0;margin-bottom:20px;border-bottom:1px solid var(--border);overflow-x:auto;}
+.tips-tab{font-family:var(--font-mono,monospace);font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:9px 16px;border:none;background:transparent;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:all .2s;}
+.tips-tab:hover{color:var(--acc);}
+.tips-tab.active{color:var(--acc);border-bottom-color:var(--acc);}
+
+.tips-pane{display:none;}
+.tips-pane.active{display:block;}
+
+.tip-section{margin-bottom:18px;}
+.tip-section:last-child{margin-bottom:0;}
+.tip-section-title{font-family:var(--font-mono,monospace);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--acc2);margin-bottom:10px;padding-bottom:6px;border-bottom:1px dashed var(--border);}
+.tip-item{display:flex;gap:10px;margin-bottom:8px;font-size:12.5px;color:var(--text);line-height:1.55;align-items:flex-start;}
+.tip-item:last-child{margin-bottom:0;}
+.tip-item .ti{flex-shrink:0;font-weight:700;color:var(--acc);margin-top:1px;font-size:12px;}
+.tip-item .tw{flex:1;}
+.tip-item .tw strong{color:var(--acc);font-size:11px;display:block;margin-bottom:2px;font-family:var(--font-mono,monospace);letter-spacing:.5px;}
+.tip-norm{display:inline-block;font-family:var(--font-mono,monospace);font-size:10px;padding:2px 8px;border-radius:100px;background:var(--acc3);color:var(--acc);margin:2px 2px 2px 0;border:1px solid var(--acc2);}
+[data-theme="cyber"] .tip-norm{border-radius:2px;}
+.tip-warn-box{background:var(--bad-bg,#fef2f2);border:1px solid var(--bad-br,#fecaca);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--text);line-height:1.5;margin-top:8px;}
+[data-theme="cyber"] .tip-warn-box{border-radius:2px;}
+.tip-warn-box strong{color:var(--bad,#dc2626);font-size:10px;text-transform:uppercase;letter-spacing:1px;font-family:var(--font-mono,monospace);display:block;margin-bottom:5px;}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-top">
+    <div>
+      <div class="eyebrow">Адвокатура · ГПК / ЦПК України · 2026</div>
+      <h1>Тренажер <em>позовних заяв</em></h1>
+      <p class="header-desc">Практичні сценарії для кандидатів на посаду адвоката. Господарський та цивільний процеси. Оцінка структури, відповідності процесуальним вимогам та правовій аргументації.</p>
+    </div>
+    <div class="header-stats">
+      <div class="stat-pill"><div class="stat-n">10</div><div class="stat-l">Сценаріїв</div></div>
+      <div class="stat-pill"><div class="stat-n" id="statAttempts">0</div><div class="stat-l">Спроб</div></div>
+      <div class="stat-pill"><div class="stat-n" id="statBest">—</div><div class="stat-l">Рекорд</div></div>
+    </div>
+  </div>
+</header>
+
+<!-- PROCESS SWITCHER -->
+<div class="process-switcher">
+  <button class="proc-btn active-comm" id="btnComm" onclick="switchProcess('comm')">
+    <span class="proc-icon">⚖️</span>
+    <span class="proc-name">Господарський процес</span>
+    <span class="proc-code">ГПК України</span>
+  </button>
+  <button class="proc-btn" id="btnCiv" onclick="switchProcess('civ')">
+    <span class="proc-icon">🏛️</span>
+    <span class="proc-name">Цивільний процес</span>
+    <span class="proc-code">ЦПК України</span>
+  </button>
+</div>
+
+<!-- NOTICE -->
+<div class="notice notice-comm" id="noticeBox">
+  <span class="notice-icon">ℹ️</span>
+  <div>
+    <strong>Особливості господарського процесу</strong>
+    У господарському процесі застосовуються особливі правила щодо реквізитів заяви: обов'язково зазначаються коди ЄДРПОУ сторін, відомості про наявність електронного кабінету та розраховується судовий збір у розмірі 1,5 % від ціни позову. Детальніше — у методичних підказках вище.
+  </div>
+</div>
+
+<!-- SCENARIOS -->
+<div class="sec-label comm" id="scenLabel">01 · Оберіть сценарій</div>
+<div class="scenarios-grid" id="scenGrid"></div>
+
+<!-- SCENARIO DESC -->
+<div class="sc-desc-box comm-active" id="scDescBox">
+  <div class="sc-desc-label comm" id="scDescLabel">Умова справи</div>
+  <div class="sc-desc-text" id="scDescText"></div>
+  <div class="sc-req comm" id="scReq">
+    <strong>Завдання</strong>
+    <span id="scReqText"></span>
+  </div>
+</div>
+
+
+<!-- METHODICAL TIPS PANEL -->
+<div class="tips-toggle-row">
+  <button class="tips-toggle-btn" id="tipToggleBtn" onclick="toggleTips()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/>
+    </svg>
+    Методичні підказки
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-left:2px">
+      <path d="M6 9l6 6 6-6"/>
+    </svg>
+  </button>
+  <span style="font-size:11px;color:var(--muted);font-family:var(--font-mono,monospace);">↑ Норми права · Структура · Типові помилки · Судовий збір</span>
+</div>
+
+<div class="tips-panel" id="tipsPanel">
+  <div class="tips-inner">
+    <div class="tips-tabs">
+      <button class="tips-tab active" onclick="tipTab(0,this)">Структура заяви</button>
+      <button class="tips-tab" onclick="tipTab(1,this)">Господарський процес</button>
+      <button class="tips-tab" onclick="tipTab(2,this)">Цивільний процес</button>
+      <button class="tips-tab" onclick="tipTab(3,this)">Судовий збір</button>
+      <button class="tips-tab" onclick="tipTab(4,this)">Типові помилки</button>
+    </div>
+
+    <!-- TAB 0: СТРУКТУРА -->
+    <div class="tips-pane active" id="tpane0">
+      <div class="tip-section">
+        <div class="tip-section-title">Обов'язкові елементи позовної заяви (ст. 162 ГПК / ст. 175 ЦПК)</div>
+        <div class="tip-item"><span class="ti">1.</span><div class="tw"><strong>Найменування суду</strong>Господарський суд (для ГПК) або місцевий загальний / апеляційний суд (для ЦПК). Вказується повністю з зазначенням регіону.</div></div>
+        <div class="tip-item"><span class="ti">2.</span><div class="tw"><strong>Відомості про позивача</strong>Повне найменування (ПІБ для фізосіб), місцезнаходження/місце проживання, код ЄДРПОУ або РНОКПП/ІПН, засоби зв'язку (тел., e-mail), для ГПК — відомості про наявність ел. кабінету в Електронному суді.</div></div>
+        <div class="tip-item"><span class="ti">3.</span><div class="tw"><strong>Відомості про відповідача</strong>Ті самі реквізити, що й для позивача. Якщо відповідач — юридична особа, обов'язково ЄДРПОУ.</div></div>
+        <div class="tip-item"><span class="ti">4.</span><div class="tw"><strong>Ціна позову та судовий збір</strong>Для майнових позовів — обов'язково. Розрахунок подається окремим документом або у тексті заяви.</div></div>
+        <div class="tip-item"><span class="ti">5.</span><div class="tw"><strong>Виклад обставин справи</strong>Чіткий хронологічний виклад: коли, що відбулось, які зобов'язання виникли, як порушені. Посилання на докази по тексту.</div></div>
+        <div class="tip-item"><span class="ti">6.</span><div class="tw"><strong>Правова підстава</strong>Конкретні статті закону, на які спирається позивач. Норми права наводяться у відповідній частині — не просто перелічуються, а прив'язуються до конкретних обставин справи.</div></div>
+        <div class="tip-item"><span class="ti">7.</span><div class="tw"><strong>Позовні вимоги</strong>Нумерований перелік, що починається зі слів «Прошу суд:». Кожна вимога — окремий пункт. Вимоги мають бути чіткими, конкретними та відповідати обставинам справи.</div></div>
+        <div class="tip-item"><span class="ti">8.</span><div class="tw"><strong>Перелік додатків</strong>Нумерований перелік доказів, що подаються разом із заявою. Зазначається кількість аркушів або примірників кожного документа.</div></div>
+        <div class="tip-item"><span class="ti">9.</span><div class="tw"><strong>Підпис та дата</strong>Заява підписується позивачем або його представником (адвокатом). Адвокат додатково зазначає номер свідоцтва.</div></div>
+      </div>
+    </div>
+
+    <!-- TAB 1: ГОСПОДАРСЬКИЙ -->
+    <div class="tips-pane" id="tpane1">
+      <div class="tip-section">
+        <div class="tip-section-title">Ключові особливості ГПК України</div>
+        <div class="tip-item"><span class="ti">→</span><div class="tw"><strong>Підсудність (ст. 27–30 ГПК)</strong>За загальним правилом — місцезнаходження відповідача. Виключна підсудність: нерухомість — за місцем її знаходження; виконання договору — можливе за місцем виконання.</div></div>
+        <div class="tip-item"><span class="ti">→</span><div class="tw"><strong>Обов'язкові реквізити заяви (ст. 162 ГПК)</strong>Код ЄДРПОУ для обох сторін є обов'язковим. Необхідно вказати ціну позову, розрахунок судового збору (1,5%), адреси та засоби зв'язку сторін. Відомості про наявність електронного кабінету в Електронному суді зазначаються відповідно до п. 5 ч. 3 ст. 162 ГПК.</div></div>
+        <div class="tip-item"><span class="ti">→</span><div class="tw"><strong>Досудове врегулювання (ст. 19 ГПК)</strong>Не є обов'язковою умовою подачі позову. Якщо претензія надсилалась — долучається як доказ та свідчить про сумлінність позивача.</div></div>
+        <div class="tip-item"><span class="ti">→</span><div class="tw"><strong>Строки позовної давності</strong>Загальний — 3 роки (ст. 257 ЦКУ). Для стягнення неустойки — 1 рік (ст. 258 ЦКУ). Для корпоративних спорів про визнання рішень зборів — 3 місяці з дня, коли особа дізналась.</div></div>
+        <div class="tip-item"><span class="ti">→</span><div class="tw"><strong>Забезпечення позову (ст. 136–144 ГПК)</strong>Можна заявити одночасно з позовом або під час розгляду справи. Типові заходи: арешт майна, заборона вчиняти певні дії, зупинення реєстраційних дій.</div></div>
+      </div>
+      <div class="tip-section">
+        <div class="tip-section-title">Ключові норми для господарських спорів</div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;">
+          <span class="tip-norm">ст. 193 ГКУ — виконання зобов'язань</span>
+          <span class="tip-norm">ст. 222–232 ГКУ — відповідальність</span>
+          <span class="tip-norm">ст. 530 ЦКУ — строк виконання</span>
+          <span class="tip-norm">ст. 692–693 ЦКУ — оплата товару</span>
+          <span class="tip-norm">ст. 625 ЦКУ — прострочення грошового зобов'язання</span>
+          <span class="tip-norm">ст. 22 ЦКУ — збитки</span>
+          <span class="tip-norm">ст. 203, 215, 216 ЦКУ — недійсність</span>
+          <span class="tip-norm">ст. 207 ГКУ — недійсність госп. зобов'язання</span>
+          <span class="tip-norm">ст. 98 ЦКУ — рішення зборів</span>
+          <span class="tip-norm">ст. 7 ЦКУ — ділова репутація</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: ЦИВІЛЬНИЙ -->
+    <div class="tips-pane" id="tpane2">
+      <div class="tip-section">
+        <div class="tip-section-title">Ключові особливості ЦПК України</div>
+        <div class="tip-item"><span class="ti">→</span><div class="tw"><strong>Підсудність (ст. 28–40 ЦПК)</strong>За загальним правилом — місце проживання відповідача. Виключна підсудність: нерухомість — за місцем її знаходження; спадщина — за місцем відкриття; шлюбні — за місцем проживання позивача (якщо неповнолітні діти).</div></div>
+        <div class="tip-item"><span class="ti">→</span><div class="tw"><strong>Обов'язкові реквізити (ст. 175 ЦПК)</strong>РНОКПП (ІПН) сторін — фізичних осіб. Ціна позову (ст. 177 ЦПК) для майнових вимог. Досудовий порядок — якщо передбачений законом або договором (зазначається про його дотримання).</div></div>
+        <div class="tip-item"><span class="ti">→</span><div class="tw"><strong>Захист прав споживачів</strong>Звільнення від судового збору (ст. 5 ЗУ «Про судовий збір»). Підсудність — за вибором позивача: місце проживання або місце виконання договору. Право на пеню 3% за кожен день прострочення (ст. 22 ЗУ «ПЗС»).</div></div>
+        <div class="tip-item"><span class="ti">→</span><div class="tw"><strong>Сімейні справи</strong>Позов про розірвання шлюбу — за місцем проживання відповідача або позивача (якщо з ним малолітні діти або за станом здоров'я). Аліменти — одночасно з розірванням або окремо. Поділ майна — майновий позов, потребує оцінки та судового збору.</div></div>
+        <div class="tip-item"><span class="ti">→</span><div class="tw"><strong>Спадкові справи</strong>Підсудність — за місцем відкриття спадщини (останнє місце проживання спадкодавця). До позову долучаються: свідоцтво про смерть, документи про спорідненість, докази складу спадщини.</div></div>
+      </div>
+      <div class="tip-section">
+        <div class="tip-section-title">Ключові норми для цивільних спорів</div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;">
+          <span class="tip-norm">ст. 1046–1050 ЦКУ — позика</span>
+          <span class="tip-norm">ст. 1166, 1192 ЦКУ — деліктна відп.</span>
+          <span class="tip-norm">ст. 376 ЦКУ — самочинне будівництво</span>
+          <span class="tip-norm">ст. 110, 116 СКУ — розірвання шлюбу</span>
+          <span class="tip-norm">ст. 60, 70 СКУ — спільне майно</span>
+          <span class="tip-norm">ст. 180–182 СКУ — аліменти</span>
+          <span class="tip-norm">ст. 1233–1301 ЦКУ — спадкування</span>
+          <span class="tip-norm">ст. 8, 22 ЗУ «ПЗС» — споживачі</span>
+          <span class="tip-norm">ст. 625 ЦКУ — 3% річних</span>
+          <span class="tip-norm">ст. 392 ЦКУ — визнання права власності</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: СУДОВИЙ ЗБІР -->
+    <div class="tips-pane" id="tpane3">
+      <div class="tip-section">
+        <div class="tip-section-title">Розміри судового збору (ЗУ «Про судовий збір»)</div>
+        <div class="tip-item"><span class="ti">⚖</span><div class="tw"><strong>Господарський процес (ст. 4 ЗУ)</strong>Майнові позови: 1,5% від ціни позову, але не менше 1 прожиткового мінімуму для працездатних осіб (ПМ). Немайнові позови (визнання недійсним рішень, спростування тощо): 1 ПМ. Забезпечення позову: 0,5% ціни або 0,5 ПМ. Апеляція: 110% від першої інстанції.</div></div>
+        <div class="tip-item"><span class="ti">⚖</span><div class="tw"><strong>Цивільний процес (ст. 4 ЗУ)</strong>Майнові позови фіз. осіб: 1% від ціни позову, мін. 0,4 ПМ, макс. 5 ПМ. Майнові позови юр. осіб: 1,5%, мін. 1 ПМ, макс. 10 ПМ. Немайнові: 0,4 ПМ. Апеляція: 110% від першої інстанції.</div></div>
+        <div class="tip-item"><span class="ti">⚖</span><div class="tw"><strong>Звільнення від сплати (ст. 5 ЗУ)</strong>Позивачі-споживачі (ЗУ «Про захист прав споживачів»). Стягнення аліментів. Трудові спори. Особи з інвалідністю І та ІІ груп. Пенсіонери (деякі категорії).</div></div>
+        <div class="tip-item"><span class="ti">⚖</span><div class="tw"><strong>Розрахунок ціни позову (ст. 177 ЦПК / ст. 163 ГПК)</strong>Включає: основну суму боргу + нараховані відсотки + пеня + штраф + збитки. Моральна (немайнова) шкода в ціну позову майнового не включається — окремий збір.</div></div>
+      </div>
+      <div class="tip-warn-box">
+        <strong>⚠ Увага</strong>
+        Розмір прожиткового мінімуму для працездатних змінюється щороку. Станом на 2024 рік — 3028 грн/міс. Перевіряйте актуальний розмір на офіційному сайті Мінсоцполітики перед подачею позову. Неправильно розрахований судовий збір — підстава для залишення заяви без руху.
+      </div>
+    </div>
+
+    <!-- TAB 4: ТИПОВІ ПОМИЛКИ -->
+    <div class="tips-pane" id="tpane4">
+      <div class="tip-section">
+        <div class="tip-section-title">Помилки, що призводять до залишення заяви без руху</div>
+        <div class="tip-item"><span class="ti">✗</span><div class="tw"><strong>Відсутність ціни позову або її неправильний розрахунок</strong>Для будь-якого майнового позову ціна та розрахунок є обов'язковими. Суд зупиняє провадження та надає строк для усунення.</div></div>
+        <div class="tip-item"><span class="ti">✗</span><div class="tw"><strong>Неправильна підсудність</strong>Позов подано не до того суду. Результат — повернення без розгляду або передача за підсудністю.</div></div>
+        <div class="tip-item"><span class="ti">✗</span><div class="tw"><strong>Відсутність РНОКПП (ІПН) або ЄДРПОУ</strong>У цивільному процесі — РНОКПП фізосіб. У господарському — ЄДРПОУ юросіб. Без цих реквізитів заява залишається без руху.</div></div>
+        <div class="tip-item"><span class="ti">✗</span><div class="tw"><strong>Нечіткі позовні вимоги</strong>«Прошу захистити мої права» — не є позовною вимогою. Має бути конкретно: «Стягнути... грн», «Визнати... недійсним», «Зобов'язати... вчинити певні дії».</div></div>
+        <div class="tip-item"><span class="ti">✗</span><div class="tw"><strong>Відсутність правового обґрунтування</strong>Посилання «відповідно до чинного законодавства» без вказівки конкретних норм — неприйнятне. Кожна обставина має бути підкріплена конкретною статтею.</div></div>
+      </div>
+      <div class="tip-section">
+        <div class="tip-section-title">Типові змістовні помилки кандидатів на адвоката</div>
+        <div class="tip-item"><span class="ti">✗</span><div class="tw"><strong>Змішування процесів</strong>Посилання на норми ЦПК у господарській справі або навпаки. Слід чітко розмежовувати: ГПК — для спорів між суб'єктами господарювання, ЦПК — для спорів фізичних осіб або за участю фізосіб як сторін.</div></div>
+        <div class="tip-item"><span class="ti">✗</span><div class="tw"><strong>Незазначення третіх осіб</strong>Якщо рішення у справі може вплинути на права третьої особи (нотаріус, ЦНАП, держреєстратор) — вона зазначається окремо.</div></div>
+        <div class="tip-item"><span class="ti">✗</span><div class="tw"><strong>Відсутність розрахунку нарахувань</strong>Пеня, 3% річних, інфляційні втрати — мають бути розраховані з формулою та конкретними сумами. «Прошу стягнути пеню у розмірі, що буде розрахований судом» — неприпустимо.</div></div>
+        <div class="tip-item"><span class="ti">✗</span><div class="tw"><strong>Посилання на скасовані або змінені норми</strong>Перевіряйте чинність норм на момент подачі позову. Особливо актуально для норм воєнного часу та реформованих кодексів.</div></div>
+      </div>
+    </div>
+
+  </div><!-- /tips-inner -->
+</div><!-- /tips-panel -->
+
+<!-- INPUT -->
+<div class="sec-label comm" id="inputLabel">02 · Напишіть позовну заяву</div>
+<div class="input-card">
+  <div class="input-top">
+    <span class="input-title">Текст позовної заяви</span>
+    <span class="char-badge">Символів: <span id="charCount">0</span></span>
+  </div>
+  <textarea id="claimField" rows="10"
+    placeholder="Напишіть позовну заяву відповідно до обраного сценарію…&#10;&#10;Пам'ятайте про обов'язкові елементи:&#10;• Найменування суду&#10;• Дані сторін&#10;• Обставини справи та докази&#10;• Правове обґрунтування&#10;• Позовні вимоги&#10;• Ціна позову (якщо майновий)&#10;• Перелік додатків"></textarea>
+
+  <div class="hints-label">Елементи заяви (швидка вставка)</div>
+  <div class="hints-row">
+    <span class="hint-chip" onclick="ins('До: [найменування суду]\n')">+ Суд</span>
+    <span class="hint-chip" onclick="ins('Позивач: [найменування, адреса, код ЄДРПОУ/ІПН]\n')">+ Позивач</span>
+    <span class="hint-chip" onclick="ins('Відповідач: [найменування, адреса, код ЄДРПОУ/ІПН]\n')">+ Відповідач</span>
+    <span class="hint-chip" onclick="ins('Ціна позову: [сума] грн\n')">+ Ціна позову</span>
+    <span class="hint-chip" onclick="ins('ОБСТАВИНИ СПРАВИ:\n')">+ Обставини</span>
+    <span class="hint-chip" onclick="ins('ПРАВОВЕ ОБҐРУНТУВАННЯ:\n')">+ Правова база</span>
+    <span class="hint-chip" onclick="ins('ПОЗОВНІ ВИМОГИ:\n1. \n2. \n')">+ Вимоги</span>
+    <span class="hint-chip" onclick="ins('ДОДАТКИ:\n1. \n2. \n')">+ Додатки</span>
+    <span class="hint-chip" onclick="ins('Електронний кабінет: наявний / відсутній\n')">+ Е-кабінет</span>
+    <span class="hint-chip" onclick="ins('Судовий збір: [сума] грн (квитанція додається)\n')">+ Судзбір</span>
+  </div>
+
+  <div class="actions">
+    <button class="btn-primary comm" id="btnAnalyze" onclick="analyze()">Оцінити позовну заяву →</button>
+    <button class="btn-sec" onclick="clearAll()">Очистити</button>
+    <span class="hint-txt">⚡ Миттєвий аналіз · Без інтернету</span>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div class="loading-card" id="loadingCard">
+  <div class="load-title">Аналізуємо позовну заяву…</div>
+  <div class="prog-track"><div class="prog-fill comm" id="progFill"></div></div>
+  <div class="load-steps">
+    <div class="ls" id="ls1"><div class="ls-dot"></div>Перевірка реквізитів та структури</div>
+    <div class="ls" id="ls2"><div class="ls-dot"></div>Аналіз відповідності ГПК / ЦПК</div>
+    <div class="ls" id="ls3"><div class="ls-dot"></div>Оцінка фактичних обставин та доказів</div>
+    <div class="ls" id="ls4"><div class="ls-dot"></div>Перевірка правового обґрунтування</div>
+    <div class="ls" id="ls5"><div class="ls-dot"></div>Генерація покращеного варіанту</div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div class="result-card" id="resultCard">
+  <div class="sec-label comm" id="resLabel">Результат оцінювання</div>
+  <div class="score-hero">
+    <div class="score-circle" id="scoreCircle">
+      <div class="score-num" id="scoreNum">0</div>
+      <div class="score-max">/100</div>
+    </div>
+    <div class="score-info">
+      <div class="score-level" id="scoreLevel">—</div>
+      <div class="score-verdict" id="scoreVerdict">—</div>
+      <div class="score-sub" id="scoreSub"></div>
+    </div>
+  </div>
+
+  <div class="sec-label comm" id="critLabel">Критерії оцінювання</div>
+  <div class="crit-grid" id="critGrid"></div>
+
+  <div class="sec-label comm" id="analLabel">Детальний аналіз</div>
+  <div class="analysis-box" id="analysisBox"></div>
+
+  <div class="sec-label comm" id="pcLabel">Сильні та слабкі сторони</div>
+  <div class="pc-grid">
+    <div class="pc-box pros"><div class="pc-title">✓ Сильні сторони</div><ul class="pc-list" id="prosList"></ul></div>
+    <div class="pc-box cons"><div class="pc-title">✗ Що виправити</div><ul class="pc-list" id="consList"></ul></div>
+  </div>
+
+  <div class="sec-label comm" id="impLabel">Зразок позовної заяви</div>
+  <div class="improved-wrap">
+    <button class="copy-btn comm" id="copyBtn" onclick="copyImproved()">Скопіювати</button>
+    <div class="improved-box comm-box" id="improvedBox"></div>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div id="historySection" style="display:none">
+  <div class="sec-label" style="margin-top:36px">Історія спроб</div>
+  <div class="hist-list" id="histList"></div>
+</div>
+
+<footer>
+  Тренажер позовних заяв · ГПК та ЦПК України · Розроблено <strong>Оленою Фоновою</strong> · 2026
+</footer>
+</div><!-- /wrap -->
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════════
+var SCENARIOS = {
+  comm: [
+    {
+      id:'c1', num:'ГСП-01',
+      title:'Стягнення заборгованості за договором поставки',
+      parties:'Позивач: ТОВ «Альфа» · Відповідач: ТОВ «Бета»',
+      tag:'Договір поставки',
+      desc:'ТОВ «Альфа» уклало з ТОВ «Бета» договір поставки промислового обладнання №15 від 10.01.2024 р. на суму 850 000 грн. Товар поставлено в повному обсязі 15.02.2024 р., підписано видаткову накладну. Відповідач сплатив лише 200 000 грн авансу і жодних інших платежів не здійснював. Строк оплати — 30 днів з дня поставки. Договором передбачена пеня 0,5% від суми боргу за кожен день прострочення та штраф 20% від суми заборгованості.',
+      req:'Складіть позовну заяву до господарського суду про стягнення основного боргу (650 000 грн), пені та штрафу. Обґрунтуйте кожну вимогу нормами права. Судовий збір — 1,5% від ціни позову.',
+      template:`ГОСПОДАРСЬКИЙ СУД ДНІПРОПЕТРОВСЬКОЇ ОБЛАСТІ
+
+ПОЗИВАЧ:    Товариство з обмеженою відповідальністю «АЛЬФА»
+            Місцезнаходження: 01001, м. Київ, вул. Хрещатик, 22, оф. 310
+            Код ЄДРПОУ: 12345678
+            тел.: +38 044 111-22-33, e-mail: office@alfa.ua
+            Представник: адвокат Петрова Ольга Вікторівна
+            Свідоцтво адвоката України № 1234/23
+
+ВІДПОВІДАЧ: Товариство з обмеженою відповідальністю «БЕТА»
+            Місцезнаходження: 49000, м. Дніпро, просп. Науки, 5, оф. 201
+            Код ЄДРПОУ: 87654321
+
+ЦІНА ПОЗОВУ: 978 250,00 грн
+СУДОВИЙ ЗБІР: 14 673,75 грн (1,5% від ціни позову)
+
+ПОЗОВНА ЗАЯВА
+про стягнення заборгованості за договором поставки,
+пені, штрафу та відшкодування судових витрат
+
+І. ФАКТИЧНІ ОБСТАВИНИ СПРАВИ
+
+10 січня 2024 року між Товариством з обмеженою відповідальністю «АЛЬФА» (далі — Позивач, Постачальник) та Товариством з обмеженою відповідальністю «БЕТА» (далі — Відповідач, Покупець) укладено Договір поставки № 15 (далі — Договір), відповідно до якого Постачальник зобов'язався поставити промислове обладнання згідно зі специфікацією (Додаток № 1 до Договору) загальною вартістю 850 000,00 (вісімсот п'ятдесят тисяч) гривень 00 копійок.
+
+15 лютого 2024 року Постачальник виконав свій обов'язок у повному обсязі: товар передано Покупцю в узгодженому асортименті та кількості, що підтверджується видатковою накладною № 47 від 15.02.2024 р., підписаною уповноваженим представником Покупця — комерційним директором Ковальчуком В.О. (діяв на підставі довіреності № 3 від 01.01.2024) без жодних зауважень щодо якості, кількості або асортименту товару.
+
+Відповідно до п. 4.2 Договору Покупець зобов'язаний здійснити повну оплату вартості товару протягом 30 (тридцяти) календарних днів з дати його передачі, тобто не пізніше 16 березня 2024 року.
+
+ТОВ «БЕТА» сплатило авансовий платіж у розмірі 200 000,00 (двісті тисяч) гривень (платіжне доручення № 112 від 08.01.2024 р.). Залишок суми у розмірі 650 000,00 (шістсот п'ятдесят тисяч) гривень станом на дату подання цього позову не сплачено та не повернуто. Жодних заперечень щодо якості товару чи вимог про зменшення ціни Відповідач не заявляв.
+
+10 квітня 2024 року Позивач направив Відповідачу претензію № 08/04 з вимогою погасити заборгованість протягом 7 днів. Відповідь на претензію не надійшла, борг не погашено.
+
+ІІ. РОЗРАХУНОК ПОЗОВНИХ ВИМОГ
+
+1. Основна заборгованість:
+   850 000,00 − 200 000,00 = 650 000,00 грн.
+
+2. Пеня за прострочення:
+   Відповідно до п. 7.3 Договору пеня становить 0,5% від суми боргу за кожен день прострочення.
+   Період прострочення: з 17.03.2024 по 15.05.2024 = 60 днів.
+   Розрахунок: 650 000,00 × 0,5% × 60 = 195 000,00 грн.
+   Згідно з ч. 6 ст. 232 ГКУ нарахування штрафних санкцій здійснюється за строк не більше ніж шість місяців від дня, коли зобов'язання мало бути виконане; вказаний строк не перевищено.
+
+3. Штраф:
+   Відповідно до п. 7.4 Договору штраф за порушення грошового зобов'язання становить 20% від суми заборгованості.
+   Розрахунок: 650 000,00 × 20% = 130 000,00 грн.
+   Одночасне стягнення пені та штрафу є правомірним відповідно до ч. 2 ст. 61 ГКУ, оскільки це прямо передбачено умовами Договору.
+
+Загальна ціна позову: 650 000,00 + 195 000,00 + 130 000,00 = 975 000,00 грн.
+Судовий збір (1,5%): 14 625,00 грн.
+
+ІІІ. ПРАВОВЕ ОБҐРУНТУВАННЯ
+
+Відповідно до ст. 193 ГКУ суб'єкти господарювання зобов'язані виконувати господарські зобов'язання належним чином відповідно до закону та умов договору; одностороння відмова від виконання зобов'язань та одностороння зміна умов не допускається.
+
+Статтею 526 ЦКУ встановлено, що зобов'язання має виконуватися належним чином відповідно до умов договору та вимог цього Кодексу. Статтею 530 ЦКУ передбачено, що якщо у зобов'язанні встановлений строк його виконання, воно підлягає виконанню у цей строк.
+
+Відповідно до ч. 1 ст. 692 ЦКУ покупець зобов'язаний оплатити товар після його прийняття або прийняття товаророзпорядчих документів на нього. Ненадходження коштів у строк, встановлений договором, є порушенням грошового зобов'язання.
+
+Право Позивача на стягнення пені підтверджується ст. 549 ЦКУ, ст. 230–232 ГКУ: неустойка (штраф, пеня) є способом забезпечення виконання зобов'язання та одночасно мірою відповідальності за його порушення. Порядок та розмір нарахування пені погоджено сторонами у п. 7.3 Договору.
+
+Штраф у розмірі 20% від суми заборгованості нараховується на підставі п. 7.4 Договору та ст. 549 ЦКУ. Правомірність одночасного застосування пені та штрафу підтверджується ч. 2 ст. 61 ГКУ та відповідними правовими позиціями Верховного Суду (зокрема, постанова КГС ВС від 25.05.2021 у справі № 910/11956/20).
+
+Відповідно до ст. 129 ГПК судові витрати, в тому числі судовий збір та витрати на правничу допомогу, стягуються з відповідача у разі задоволення позову.
+
+IV. ПРОХАЛЬНА ЧАСТИНА
+
+На підставі ст. 4, 129, 162, 236 ГПК України, ст. 193, 230–232 ГКУ, ст. 526, 530, 549, 692 ЦКУ,
+
+ПРОШУ СУД:
+
+1. Стягнути з Товариства з обмеженою відповідальністю «БЕТА» (код ЄДРПОУ 87654321) на користь Товариства з обмеженою відповідальністю «АЛЬФА» (код ЄДРПОУ 12345678) основну заборгованість за Договором поставки № 15 від 10.01.2024 р. у розмірі 650 000 (шістсот п'ятдесят тисяч) гривень 00 копійок.
+
+2. Стягнути пеню за прострочення виконання грошового зобов'язання у розмірі 195 000 (сто дев'яносто п'ять тисяч) гривень 00 копійок.
+
+3. Стягнути штраф у розмірі 130 000 (сто тридцять тисяч) гривень 00 копійок.
+
+4. Стягнути судовий збір у розмірі 14 625 (чотирнадцять тисяч шістсот двадцять п'ять) гривень 00 копійок.
+
+5. Стягнути витрати на правничу допомогу в сумі, яка буде підтверджена після розгляду справи.
+
+ДОДАТКИ:
+1. Договір поставки № 15 від 10.01.2024 р. — 6 арк., 1 прим.
+2. Специфікація (Додаток № 1 до Договору) — 2 арк., 1 прим.
+3. Видаткова накладна № 47 від 15.02.2024 р. — 1 арк., 1 прим.
+4. Довіреність № 3 від 01.01.2024 р. — 1 арк., 1 прим.
+5. Платіжне доручення № 112 від 08.01.2024 р. — 1 арк., 1 прим.
+6. Претензія № 08/04 від 10.04.2024 р. з підтвердженням відправлення — 3 арк., 1 прим.
+7. Розрахунок суми позовних вимог — 1 арк., 1 прим.
+8. Квитанція про сплату судового збору — 1 арк., 1 прим.
+9. Витяг з Єдиного державного реєстру юридичних осіб щодо Позивача — 2 арк., 1 прим.
+10. Копія свідоцтва адвоката Петрової О.В. — 1 арк., 1 прим.
+
+«15» травня 2024 року
+
+Адвокат                          _________________ О.В. Петрова
+                                  Свідоцтво № 1234/23`
+    },
+    {
+      id:'c2', num:'ГСП-02',
+      title:'Визнання договору оренди недійсним',
+      parties:'Позивач: ТОВ «Інвест-Груп» · Відповідач: ПП «Комфорт»',
+      tag:'Недійсний правочин',
+      desc:'ТОВ «Інвест-Груп» підписало з ПП «Комфорт» договір оренди нежитлового приміщення від 01.02.2023. Після підписання з\'ясувалося: директор ПП «Комфорт» на момент підписання не мав відповідних повноважень — рішенням засновників від 20.01.2023 його повноваження достроково припинено, новий керівник не призначений. Позивач сплатив аванс у сумі 3 місяці × 60 000 грн = 180 000 грн та поніс витрати на ремонт 45 000 грн.',
+      req:'Складіть позовну заяву до господарського суду про визнання договору недійсним та повернення 225 000 грн (аванс + ремонт). Обґрунтуйте підстави недійсності. Судовий збір — 1,5% від ціни позову.',
+      template:`ГОСПОДАРСЬКИЙ СУД МІСТА КИЄВА
+
+ПОЗИВАЧ:    Товариство з обмеженою відповідальністю «ІНВЕСТ-ГРУП»
+            Місцезнаходження: 01033, м. Київ, вул. Жилянська, 75, оф. 12
+            Код ЄДРПОУ: 34567890
+            тел.: +38 044 222-33-44, e-mail: legal@investgroup.ua
+            Представник: адвокат Коваленко Дмитро Сергійович
+            Свідоцтво адвоката України № 5678/22
+
+ВІДПОВІДАЧ: Приватне підприємство «КОМФОРТ»
+            Місцезнаходження: 01010, м. Київ, вул. Липська, 10, оф. 5
+            Код ЄДРПОУ: 45678901
+
+ЦІНА ПОЗОВУ: 225 000,00 грн
+СУДОВИЙ ЗБІР: 3 375,00 грн (1,5%) + 1 прожитковий мінімум (немайнова вимога)
+
+ПОЗОВНА ЗАЯВА
+про визнання договору оренди нежитлового приміщення недійсним
+та застосування наслідків недійсності правочину
+
+І. ФАКТИЧНІ ОБСТАВИНИ СПРАВИ
+
+01 лютого 2023 року між ТОВ «Інвест-Груп» (далі — Позивач, Орендар) та Приватним підприємством «Комфорт» (далі — Відповідач, Орендодавець) підписано Договір оренди нежитлового приміщення загальною площею 200 кв. м, розташованого за адресою: м. Київ, вул. Липська, 10 (далі — Договір), строком на 3 (три) роки та розміром щомісячної орендної плати 60 000,00 грн.
+
+Договір від імені ПП «Комфорт» підписано Директором Ільченком О.М.
+
+Проте, як стало відомо Позивачу після підписання Договору, Ільченко О.М. на момент підписання (01.02.2023) був позбавлений повноважень діяти від імені підприємства. Рішенням загальних зборів засновників ПП «Комфорт» від 20 січня 2023 року № 3/2023 повноваження Директора Ільченка О.М. достроково припинено у зв'язку із систематичними порушеннями фінансової дисципліни. Відомості про зміну керівника внесено до Єдиного державного реєстру юридичних осіб 22 січня 2023 року, тобто ще до підписання Договору. Нового керівника на момент підписання Договору призначено не було, отже Ільченко О.М. діяв без будь-яких законних підстав.
+
+Позивач, діючи добросовісно, сплатив авансовий платіж у розмірі 3 (трьох) місяців орендної плати:
+— 180 000,00 грн (платіжне доручення № 45 від 03.02.2023 р.).
+
+Крім того, Позивач здійснив ремонтні роботи приміщення на суму 45 000,00 грн (Акт виконаних робіт від 28.02.2023 р., Договір підряду № 7-р від 05.02.2023 р.) з огляду на необхідність адаптації приміщення під офісні потреби.
+
+Після отримання відомостей про відсутність повноважень у Ільченка О.М. Позивач 05.04.2023 р. направив Відповідачу вимогу про розірвання Договору та повернення сплачених коштів. Відповідач відмовив у задоволенні вимоги, посилаючись на те, що Договір є дійсним.
+
+ІІ. ПРАВОВЕ ОБҐРУНТУВАННЯ
+
+Відповідно до ст. 92 ЦКУ юридична особа набуває цивільних прав та обов'язків і здійснює їх через свої органи, які діють відповідно до установчих документів та закону. У разі перевищення представником своїх повноважень правочин створює, змінює або припиняє цивільні права та обов'язки особи, яку представляють, лише у разі наступного схвалення правочину цією особою (ч. 1 ст. 241 ЦКУ). Відповідач правочин не схвалював.
+
+Відповідно до ч. 1 ст. 203 ЦКУ зміст правочину не може суперечити цьому Кодексу, іншим актам цивільного законодавства, а також моральним засадам суспільства. Зокрема, правочин має бути вчинений особою, яка має необхідний обсяг цивільної дієздатності (ч. 2 ст. 203). Підписання Договору особою, повноваження якої були припинені на момент підписання, є порушенням цієї вимоги.
+
+Відповідно до ч. 1 ст. 215 ЦКУ підставою недійсності правочину є недодержання в момент вчинення правочину стороною (сторонами) вимог, встановлених частинами першою — третьою, п'ятою та шостою статті 203 цього Кодексу. Договір є оспорюваним, а не нікчемним, тому підлягає визнанню недійсним у судовому порядку.
+
+Ця позиція також підтверджується ст. 207 ГКУ, відповідно до якої господарське зобов'язання, що не відповідає вимогам закону або вчинено з метою, яка завідомо суперечить інтересам держави і суспільства, або укладено учасниками господарських відносин з порушенням хоча б одним з них господарської компетенції (спеціальної правосуб'єктності), може бути на вимогу однієї із сторін або відповідного органу визнано судом недійсним.
+
+Наслідки недійсності правочину визначені ст. 216 ЦКУ: кожна зі сторін зобов'язана повернути другій стороні у натурі все, що вона одержала на виконання цього правочину (двостороння реституція). Оскільки Позивач отримав лише тимчасове користування приміщенням, а Відповідач отримав грошові кошти, Відповідач зобов'язаний повернути Позивачу авансовий платіж у повному розмірі.
+
+Щодо вартості ремонту: відповідно до ч. 1 ст. 661 ЦКУ (застосованого за аналогією) та загальних норм про збитки (ст. 22 ЦКУ), якщо Позивач здійснив ремонт у результаті введення в оману щодо чинності Договору, ці витрати є реальними збитками, завданими Відповідачем, та підлягають відшкодуванню.
+
+ІІІ. ПРОХАЛЬНА ЧАСТИНА
+
+На підставі ст. 4, 162, 236 ГПК України, ст. 92, 203, 215, 216, 241 ЦКУ, ст. 207 ГКУ,
+
+ПРОШУ СУД:
+
+1. Визнати Договір оренди нежитлового приміщення від 01.02.2023 р., укладений між ТОВ «Інвест-Груп» та ПП «Комфорт», недійсним.
+
+2. Застосувати наслідки недійсності правочину: стягнути з ПП «Комфорт» (ЄДРПОУ 45678901) на користь ТОВ «Інвест-Груп» (ЄДРПОУ 34567890) авансові платежі у розмірі 180 000 (сто вісімдесят тисяч) гривень 00 копійок.
+
+3. Стягнути з ПП «Комфорт» на користь ТОВ «Інвест-Груп» збитки у вигляді витрат на ремонт у розмірі 45 000 (сорок п'ять тисяч) гривень 00 копійок.
+
+4. Стягнути з відповідача судові витрати (судовий збір та витрати на правничу допомогу).
+
+ДОДАТКИ:
+1. Договір оренди від 01.02.2023 р. — 4 арк.
+2. Рішення загальних зборів засновників ПП «Комфорт» від 20.01.2023 № 3/2023 — 2 арк.
+3. Витяг з ЄДР щодо ПП «Комфорт» станом на 01.02.2023 — 2 арк.
+4. Платіжне доручення № 45 від 03.02.2023 — 1 арк.
+5. Договір підряду № 7-р від 05.02.2023 та Акт виконаних робіт від 28.02.2023 — 4 арк.
+6. Вимога Позивача від 05.04.2023 з підтвердженням надсилання — 3 арк.
+7. Відповідь Відповідача — 1 арк.
+8. Квитанція про сплату судового збору — 1 арк.
+9. Витяг з ЄДР щодо Позивача — 2 арк.
+
+«05» квітня 2024 року
+
+Адвокат                    _________________ Д.С. Коваленко
+                            Свідоцтво № 5678/22`
+    },
+    {
+      id:'c3', num:'ГСП-03',
+      title:'Стягнення збитків за неналежне виконання підряду',
+      parties:'Позивач: ПрАТ «ФінТех» · Відповідач: ТОВ «БудПроф»',
+      tag:'Договір підряду / збитки',
+      desc:'ТОВ «БудПроф» виконало ремонт офісу ПрАТ «ФінТех» на суму 2 100 000 грн. Після здачі-приймання (акт від 30.05.2023) виявлено приховані дефекти: тріщини несучих перегородок та намокання стін. Будівельна експертиза підтвердила — вартість усунення 310 000 грн. Неустойка за прострочення усунення дефектів (п. 6.4 договору: 0,1%/день, прострочення 180 днів): 55 800 грн. Гарантійний строк — 2 роки.',
+      req:'Складіть позовну заяву до господарського суду про стягнення збитків та неустойки. Обґрунтуйте гарантійну відповідальність підрядника. Судовий збір 1,5%.',
+      template:`ГОСПОДАРСЬКИЙ СУД МІСТА КИЄВА
+
+ПОЗИВАЧ:    Приватне акціонерне товариство «ФІНТЕХ»
+            Місцезнаходження: 01054, м. Київ, вул. Богдана Хмельницького, 16/22
+            Код ЄДРПОУ: 22334455
+            тел.: +38 044 300-10-20, e-mail: legal@fintech.ua
+            Представник: адвокат Гриценко Наталія Олексіївна
+            Свідоцтво адвоката України № 9012/21
+
+ВІДПОВІДАЧ: Товариство з обмеженою відповідальністю «БУДПРОФ»
+            Місцезнаходження: 04053, м. Київ, вул. Артема (Сікорського), 32
+            Код ЄДРПОУ: 55667788
+
+ЦІНА ПОЗОВУ: 365 800,00 грн
+СУДОВИЙ ЗБІР: 5 487,00 грн (1,5% від ціни позову)
+
+ПОЗОВНА ЗАЯВА
+про відшкодування збитків та стягнення неустойки
+за неналежне виконання договору підряду
+
+І. ФАКТИЧНІ ОБСТАВИНИ СПРАВИ
+
+01 березня 2023 року між ПрАТ «ФінТех» (далі — Позивач, Замовник) та ТОВ «БудПроф» (далі — Відповідач, Підрядник) укладено Договір підряду № 15/П (далі — Договір) на виконання ремонтних робіт в офісному приміщенні Позивача за адресою: м. Київ, вул. Богдана Хмельницького, 16/22, загальна вартість робіт — 2 100 000,00 грн.
+
+30 травня 2023 року Замовник та Підрядник підписали Акт приймання-передачі виконаних робіт № 1, відповідно до якого роботи прийняті в повному обсязі. Позивач здійснив повну оплату (платіжні доручення №№ 211–215).
+
+Однак у серпні 2023 року — в межах гарантійного строку — було виявлено приховані будівельні дефекти: тріщини несучих перегородок у трьох кімнатах та активне намокання зовнішніх стін. Позивач письмово повідомив Відповідача листом від 15.08.2023 з вимогою усунути дефекти протягом 30 днів.
+
+Для встановлення причин та обсягу дефектів Позивач залучив Сертифікованого судового експерта з питань будівельно-технічних досліджень. Висновком судового експерта Будівельної лабораторії «Гарант» № 145/Б від 10.09.2023 р. підтверджено:
+— дефекти носять виробничий характер та виникли внаслідок порушення технологічного процесу виконання робіт;
+— вартість відновлювального ремонту становить 310 000,00 грн.
+
+Незважаючи на отриману претензію, ТОВ «БудПроф» не приступило до усунення дефектів. Прострочення усунення дефектів на дату подання позову складає 180 днів (з 15.09.2023 по 13.03.2024).
+
+ІІ. РОЗРАХУНОК ПОЗОВНИХ ВИМОГ
+
+1. Збитки (вартість відновлювального ремонту): 310 000,00 грн.
+
+2. Неустойка за прострочення усунення дефектів:
+   Відповідно до п. 6.4 Договору неустойка становить 0,1% від вартості неналежно виконаних робіт за кожен день прострочення.
+   Розрахунок: 310 000,00 × 0,1% × 180 = 55 800,00 грн.
+   Шестимісячне обмеження з ч. 6 ст. 232 ГКУ: 180 днів = рівно 6 місяців, обмеження дотримано.
+
+Загальна ціна позову: 310 000,00 + 55 800,00 = 365 800,00 грн.
+
+ІІІ. ПРАВОВЕ ОБҐРУНТУВАННЯ
+
+Відповідно до ст. 853 ЦКУ підрядник зобов'язаний виконати роботу, визначену завданням Замовника, із застосуванням матеріалів та своїми силами. За змістом ст. 858 ЦКУ підрядник відповідає за недоліки виконаної роботи, якщо замовник доведе, що недоліки виникли до передачі роботи або з причин, які існували до цього моменту. У межах гарантійного строку наявність дефектів презюмується, якщо підрядник не доведе зворотне.
+
+Гарантійний строк у цій справі встановлено п. 6.3 Договору — 2 роки від дати підписання акта приймання. Отже, виявлені у серпні 2023 р. дефекти, тобто через 3 місяці після підписання акта, знаходяться в межах гарантійного строку.
+
+Відповідно до ч. 1 ст. 22 ЦКУ особа, якій завдано збитків у результаті порушення її цивільного права, має право на їх відшкодування. Збитки включають як реальні збитки (витрати на відновлювальний ремонт — 310 000,00 грн), так і право на стягнення неустойки.
+
+Право Позивача на стягнення неустойки обґрунтовується ст. 224, 226, 230 ГКУ, а також п. 6.4 Договору. Стаття 623 ЦКУ підтверджує право кредитора вимагати відшкодування збитків навіть за наявності неустойки, якщо законом або договором не встановлено інше (штрафна неустойка), що в даному випадку не передбачено — неустойка є заліковою.
+
+Верховний Суд у постанові Касаційного господарського суду від 18.03.2021 у справі № 910/17645/19 підтвердив обов'язок підрядника відшкодовувати збитки за виявлені в гарантійний строк дефекти, що виникли з його вини.
+
+IV. ПРОХАЛЬНА ЧАСТИНА
+
+На підставі ст. 4, 162, 236 ГПК України, ст. 22, 623, 849, 853, 858 ЦКУ, ст. 224, 226, 230, 232 ГКУ,
+
+ПРОШУ СУД:
+
+1. Стягнути з Товариства з обмеженою відповідальністю «БудПроф» (ЄДРПОУ 55667788) на користь Приватного акціонерного товариства «ФінТех» (ЄДРПОУ 22334455) збитки у розмірі 310 000 (триста десять тисяч) гривень 00 копійок.
+
+2. Стягнути неустойку у розмірі 55 800 (п'ятдесят п'ять тисяч вісімсот) гривень 00 копійок.
+
+3. Стягнути судовий збір у розмірі 5 487 (п'ять тисяч чотириста вісімдесят сім) гривень 00 копійок.
+
+4. Стягнути витрати на правничу допомогу.
+
+ДОДАТКИ:
+1. Договір підряду № 15/П від 01.03.2023 — 8 арк.
+2. Акт приймання-передачі виконаних робіт № 1 від 30.05.2023 — 2 арк.
+3. Платіжні доручення №№ 211–215 (оплата) — 5 арк.
+4. Лист-претензія від 15.08.2023 з підтвердженням надсилання — 3 арк.
+5. Висновок судового експерта № 145/Б від 10.09.2023 — 12 арк.
+6. Розрахунок суми позовних вимог — 1 арк.
+7. Квитанція про сплату судового збору — 1 арк.
+
+«13» березня 2024 року
+
+Адвокат                    _________________ Н.О. Гриценко
+                            Свідоцтво № 9012/21`
+    },
+    {
+      id:'c4', num:'ГСП-04',
+      title:'Захист ділової репутації юридичної особи',
+      parties:'Позивач: ТОВ «АльфаБуд» · Відповідач: ТОВ «Медіасервіс»',
+      tag:'Захист репутації / збитки',
+      desc:'ТОВ «Медіасервіс» розмістило на сайті та в соцмережах статтю: «ТОВ "АльфаБуд" — шахраї: кидають клієнтів на мільйони». Інформацію не підтверджено жодним судовим рішенням. Два партнери відмовились від контрактів — майнова шкода 2 000 000 грн (підтверджено листами відмови). Нематеріальна шкода ділової репутації — 500 000 грн. Скріншоти нотаріально засвідчено.',
+      req:'Складіть позовну заяву про спростування недостовірної інформації та відшкодування майнових і нематеріальних збитків. Судовий збір: 1,5% з майнових + 1 прожитковий мінімум з немайнових вимог.',
+      template:`ГОСПОДАРСЬКИЙ СУД МІСТА КИЄВА
+
+ПОЗИВАЧ:    Товариство з обмеженою відповідальністю «АЛЬФАБУД»
+            Місцезнаходження: 03150, м. Київ, вул. Велика Васильківська, 57
+            Код ЄДРПОУ: 66778899
+            Представник: адвокат Ткаченко Василь Іванович
+            Свідоцтво адвоката України № 3456/20
+
+ВІДПОВІДАЧ: Товариство з обмеженою відповідальністю «МЕДІАСЕРВІС»
+            Місцезнаходження: 01015, м. Київ, вул. Старонаводницька, 8
+            Код ЄДРПОУ: 77889900
+
+ЦІНА ПОЗОВУ: 2 000 000,00 грн (майнові вимоги)
+СУДОВИЙ ЗБІР: 30 000,00 грн (1,5%) + 3 028,00 грн (1 прожитковий мінімум, немайнова вимога)
+
+ПОЗОВНА ЗАЯВА
+про захист ділової репутації, спростування недостовірної інформації
+та відшкодування шкоди
+
+І. ФАКТИЧНІ ОБСТАВИНИ СПРАВИ
+
+15 лютого 2024 року ТОВ «Медіасервіс» (далі — Відповідач) розмістило на власному веб-сайті medianews.ua та в офіційних облікових записах у мережах Facebook та Instagram публікацію під заголовком «ТОВ "АльфаБуд" — шахраї: кидають клієнтів на мільйони», у тексті якої, зокрема, стверджувалось, що ТОВ «АльфаБуд» систематично отримує передоплати від замовників і зникає, не виконавши будівельні роботи, а керівництво компанії перебуває у розшуку.
+
+Ці відомості є недостовірними. Жодного судового рішення про протиправну діяльність ТОВ «АльфаБуд» не існує. Всі судові справи за участю Позивача розглянуто на його користь або закрито у зв'язку з відсутністю порушення. Відповідач не здійснював жодної перевірки фактів перед публікацією та жодних доказів на підтвердження поширених відомостей не має.
+
+Факт розміщення публікації підтверджено нотаріально засвідченими скріншотами від 15.02.2024 (нотаріус Бойко О.П., реєстраційний номер № 456/2024) та від 20.02.2024.
+
+Внаслідок публікації:
+— ТОВ «Техінвест» листом від 18.02.2024 відмовилось від укладення договору підряду на суму 1 200 000,00 грн, посилаючись на «серйозні сумніви у надійності партнера»;
+— ПрАТ «Промбуд» листом від 21.02.2024 розірвало підписаний протокол про наміри на суму 800 000,00 грн.
+Таким чином, загальна сума підтверджених майнових збитків становить 2 000 000,00 грн.
+
+Публікація також завдала ТОВ «АльфаБуд» шкоди нематеріального характеру — суттєво погіршився діловий імідж, знизилась активність потенційних партнерів, стало важче залучати нових клієнтів. Нематеріальну шкоду ділової репутації Позивач оцінює у 500 000,00 грн.
+
+ІІ. ПРАВОВЕ ОБҐРУНТУВАННЯ
+
+Відповідно до ст. 94 ЦКУ юридична особа має право на недоторканність її ділової репутації, на таємницю кореспонденції, інформацію, що є конфіденційною, та інші права. Захист цих прав здійснюється відповідно до ЦКУ та інших законів.
+
+Статтею 277 ЦКУ встановлено, що фізична або юридична особа, стосовно якої поширено недостовірну інформацію, має право звернутися до суду з вимогою про її спростування. Для вимог юридичних осіб застосовується аналогія ст. 94 ЦКУ — право на захист репутації. Обов'язок доводити відповідність дійсності поширеної інформації покладається на відповідача (ч. 3 ст. 277 ЦКУ).
+
+Відповідно до ст. 1166, 1167 ЦКУ майнова та моральна шкода, завдана фізичній або юридичній особі неправомірними діями, відшкодовується особою, яка її завдала. Причинно-наслідковий зв'язок між поширеними відомостями та відмовою партнерів підтверджується листами ТОВ «Техінвест» та ПрАТ «Промбуд», в яких прямо вказано на публікацію як підставу для відмови.
+
+Статтею 23 ЦКУ встановлено, що особа має право на відшкодування моральної шкоди, яка полягає у приниженні честі та гідності фізичної особи, а також ділової репутації фізичної або юридичної особи. Аналогічні норми містяться у ст. 46 ГКУ, відповідно до якої суб'єкти господарювання мають право на відшкодування збитків та шкоди, завданих їм внаслідок порушення їхніх законних інтересів.
+
+ІІІ. ПРОХАЛЬНА ЧАСТИНА
+
+На підставі ст. 4, 162, 236 ГПК України, ст. 23, 94, 277, 1166, 1167 ЦКУ, ст. 46 ГКУ,
+
+ПРОШУ СУД:
+
+1. Зобов'язати ТОВ «Медіасервіс» (ЄДРПОУ 77889900) протягом 10 днів після набрання рішенням законної сили спростувати недостовірну інформацію шляхом публікації на сайті medianews.ua та в облікових записах Facebook і Instagram спростування відповідного обсягу.
+
+2. Стягнути з ТОВ «Медіасервіс» на користь ТОВ «АльфаБуд» (ЄДРПОУ 66778899) майнову шкоду у розмірі 2 000 000 (два мільйони) гривень 00 копійок.
+
+3. Стягнути нематеріальну шкоду ділової репутації у розмірі 500 000 (п'ятсот тисяч) гривень 00 копійок.
+
+4. Стягнути судові витрати.
+
+ДОДАТКИ:
+1. Нотаріально засвідчені скріншоти публікації від 15.02.2024 та 20.02.2024 — 6 арк.
+2. Лист ТОВ «Техінвест» від 18.02.2024 — 2 арк.
+3. Лист ПрАТ «Промбуд» від 21.02.2024 — 2 арк.
+4. Протоколи про наміри з обома контрагентами — 4 арк.
+5. Довідки про відсутність судових рішень проти Позивача — 2 арк.
+6. Квитанції про сплату судового збору — 2 арк.
+
+«20» лютого 2024 року
+
+Адвокат                    _________________ В.І. Ткаченко
+                            Свідоцтво № 3456/20`
+    },
+    {
+      id:'c5', num:'ГСП-05',
+      title:'Розірвання договору оренди та стягнення заборгованості',
+      parties:'Позивач: ФОП Захаренко · Відповідач: ТОВ «Торгова Мережа»',
+      tag:'Оренда / розірвання',
+      desc:'ФОП Захаренко А.В. уклав з ТОВ «Торгова Мережа» договір оренди торгового приміщення 250 кв. м — 120 000 грн/міс, строк 2 роки (01.01.2023). Орендар не сплачував з серпня 2023 р. — борг за 8 місяців: 960 000 грн. Пеня за договором 0,1%/день — 115 200 грн. 3% річних ст. 625 ЦКУ — 19 200 грн. Позивач хоче розірвати договір і виселити орендаря.',
+      req:'Складіть позовну заяву до господарського суду про стягнення орендного боргу, пені, 3% річних, розірвання договору та виселення орендаря. Судовий збір 1,5% від суми майнових вимог.',
+      template:`ГОСПОДАРСЬКИЙ СУД ЧЕРКАСЬКОЇ ОБЛАСТІ
+
+ПОЗИВАЧ:    Фізична особа-підприємець ЗАХАРЕНКО Андрій Васильович
+            Місце проживання: 18000, м. Черкаси, вул. Смілянська, 15, кв. 32
+            Реєстраційний номер облікової картки платника податків: 1234567890
+            тел.: +38 050 333-44-55
+
+ВІДПОВІДАЧ: Товариство з обмеженою відповідальністю «ТОРГОВА МЕРЕЖА»
+            Місцезнаходження: 18000, м. Черкаси, вул. Хрещатик, 30
+            Код ЄДРПОУ: 98765432
+
+ЦІНА ПОЗОВУ: 1 094 400,00 грн
+СУДОВИЙ ЗБІР: 16 416,00 грн (1,5% від ціни позову)
+Немайнові вимоги: 3 028,00 грн (1 прожитковий мінімум — вимога про розірвання)
+
+ПОЗОВНА ЗАЯВА
+про стягнення заборгованості з орендної плати, пені та процентів,
+розірвання договору оренди та виселення орендаря
+
+І. ФАКТИЧНІ ОБСТАВИНИ СПРАВИ
+
+01 січня 2023 року між ФОП Захаренком Андрієм Васильовичем (далі — Позивач, Орендодавець) та ТОВ «Торгова Мережа» (далі — Відповідач, Орендар) укладено Договір оренди нежитлового (торгового) приміщення № 01/01-23 (далі — Договір), відповідно до якого Орендодавець передав Орендарю в тимчасове платне користування нежитлове торгове приміщення загальною площею 250 кв. м за адресою: м. Черкаси, вул. Хрещатик, 30 (далі — Приміщення), строком до 31 грудня 2024 року.
+
+Відповідно до п. 3.1 Договору орендна плата встановлена у розмірі 120 000,00 (сто двадцять тисяч) гривень на місяць та підлягає сплаті не пізніше 5-го числа поточного місяця. Орендар зобов'язаний сплачувати орендну плату своєчасно і в повному обсязі.
+
+Орендодавець виконав свій обов'язок у повному обсязі: Приміщення передано Орендарю за Актом приймання-передачі від 01.01.2023 у стані, придатному для використання за призначенням.
+
+Починаючи з серпня 2023 року ТОВ «Торгова Мережа» систематично порушує умови Договору: орендна плата за серпень 2023 року та наступні місяці не сплачена. На дату подання позову Орендар не виплачував орендну плату 8 (вісім) місяців: серпень, вересень, жовтень, листопад, грудень 2023 р., січень, лютий, березень 2024 р.
+
+Загальна сума простроченої орендної плати: 8 × 120 000,00 = 960 000,00 грн.
+
+Позивач неодноразово звертався до Відповідача з вимогами погасити заборгованість: усно — у серпні–жовтні 2023 р.; письмово — претензіями від 01.11.2023 та 01.02.2024. Відповідач ігнорував вимоги Орендодавця, продовжуючи використовувати Приміщення.
+
+ІІ. РОЗРАХУНОК ПОЗОВНИХ ВИМОГ
+
+1. Основна заборгованість з орендної плати:
+   8 міс. × 120 000,00 = 960 000,00 грн.
+
+2. Пеня за прострочення:
+   Відповідно до п. 5.1 Договору пеня за прострочення сплати становить 0,1% від суми боргу за кожен день прострочення.
+   Для розрахунку застосовується накопичувальний метод (за кожен місяць окремо):
+   — серпень 2023 (213 днів): 120 000 × 0,1% × 213 = 25 560,00 грн;
+   — вересень (183 дні): 120 000 × 0,1% × 183 = 21 960,00 грн;
+   — жовтень (152 дні): 120 000 × 0,1% × 152 = 18 240,00 грн;
+   — листопад (122 дні): 120 000 × 0,1% × 122 = 14 640,00 грн;
+   — грудень (91 день): 120 000 × 0,1% × 91 = 10 920,00 грн;
+   — січень 2024 (60 днів): 120 000 × 0,1% × 60 = 7 200,00 грн;
+   — лютий (30 днів): 120 000 × 0,1% × 30 = 3 600,00 грн;
+   — березень (1 день): 120 000 × 0,1% × 1 = 120,00 грн.
+   Разом пеня: 102 240,00 грн.
+   Обмеження пені 6 місяцями (ч. 6 ст. 232 ГКУ): застосовується окремо для кожного місяця — жоден строк не перевищений.
+
+3. Три проценти річних (ст. 625 ЦКУ):
+   Розрахунок за весь боргом: 960 000,00 × 3% / 365 × 213 = 16 811,00 грн (приблизно).
+   Прийнято: 16 800,00 грн.
+
+Загальна ціна позову: 960 000,00 + 102 240,00 + 16 800,00 = 1 079 040,00 грн.
+Судовий збір: 1 079 040,00 × 1,5% = 16 185,60 грн.
+
+ІІІ. ПРАВОВЕ ОБҐРУНТУВАННЯ
+
+Відповідно до ст. 283 ГКУ за договором оренди одна сторона (орендодавець) передає другій стороні (орендареві) за плату на певний строк у користування майно для здійснення господарської діяльності. Орендна плата є істотною умовою договору оренди.
+
+Статтею 762 ЦКУ встановлено, що за користування майном з наймача справляється плата, розмір якої встановлюється договором найму. Зобов'язання зі сплати орендної плати є безумовним і не залежить від результатів господарської діяльності орендаря.
+
+Систематичне невиконання зобов'язань Орендарем є підставою для розірвання договору відповідно до ст. 782, 784 ЦКУ: якщо наймач не вносить плату за користування майном протягом трьох місяців підряд, наймодавець має право відмовитися від договору найму та вимагати повернення майна. У цій справі прострочення тривало 8 місяців, що є очевидним та суттєвим порушенням договірних зобов'язань.
+
+Право Позивача на пеню підтверджується ст. 549 ЦКУ та ст. 230–232 ГКУ, а також п. 5.1 Договору.
+
+Три відсотки річних нараховуються відповідно до ч. 2 ст. 625 ЦКУ: боржник, який прострочив виконання грошового зобов'язання, на вимогу кредитора зобов'язаний сплатити суму боргу з урахуванням встановленого індексу інфляції за весь час прострочення, а також три проценти річних від простроченої суми, якщо інший розмір процентів не встановлений договором або законом.
+
+Вимога про виселення обґрунтовується ст. 785 ЦКУ: у разі припинення договору найму наймач зобов'язаний негайно повернути наймодавцеві річ у стані, в якому вона була одержана.
+
+IV. ПРОХАЛЬНА ЧАСТИНА
+
+На підставі ст. 4, 162, 236 ГПК України, ст. 283, 285 ГКУ, ст. 549, 625, 762, 782, 784, 785 ЦКУ,
+
+ПРОШУ СУД:
+
+1. Стягнути з ТОВ «Торгова Мережа» (ЄДРПОУ 98765432) на користь ФОП Захаренка Андрія Васильовича (РНОКПП 1234567890) заборгованість з орендної плати у розмірі 960 000 (дев'ятсот шістдесят тисяч) гривень 00 копійок.
+
+2. Стягнути пеню у розмірі 102 240 (сто дві тисячі двісті сорок) гривень 00 копійок.
+
+3. Стягнути 3% річних у розмірі 16 800 (шістнадцять тисяч вісімсот) гривень 00 копійок.
+
+4. Розірвати Договір оренди нежитлового приміщення № 01/01-23 від 01.01.2023 р., укладений між ФОП Захаренком А.В. та ТОВ «Торгова Мережа».
+
+5. Зобов'язати ТОВ «Торгова Мережа» звільнити нежитлове (торгове) приміщення загальною площею 250 кв. м за адресою: м. Черкаси, вул. Хрещатик, 30 та передати його Позивачу за актом приймання-передачі.
+
+6. Стягнути судові витрати.
+
+ДОДАТКИ:
+1. Договір оренди № 01/01-23 від 01.01.2023 — 5 арк.
+2. Акт приймання-передачі від 01.01.2023 — 1 арк.
+3. Розрахунок заборгованості, пені та 3% річних — 2 арк.
+4. Претензії від 01.11.2023 та 01.02.2024 з підтвердженням надсилання — 6 арк.
+5. Свідоцтво про державну реєстрацію ФОП Захаренка — 1 арк.
+6. Квитанції про сплату судового збору — 2 арк.
+
+«01» квітня 2024 року
+
+ФОП Захаренко А.В.            _________________
+                               (підпис)`
+    }
+  ],
+  civ: [
+    {
+      id:'v1', num:'ЦПС-01',
+      title:'Стягнення боргу за договором позики',
+      parties:'Позивач: Мороз К.С. · Відповідач: Бондаренко Т.О.',
+      tag:'Договір позики',
+      desc:'Мороз К.С. 01.06.2023 надав у позику Бондаренку Т.О. 350 000 грн строком до 01.12.2023 під 15% річних; розписка нотаріально посвідчена. Борг не повернуто. Відповідач на контакт не виходить. Позивач вимагає: суму боргу, відсотки 15% за 10 місяців (43 750 грн), 3% річних від суми боргу (ст. 625 ЦКУ — 7 192 грн), витрати на адвоката 15 000 грн.',
+      req:'Складіть позовну заяву до місцевого загального суду. Судовий збір — 1% від ціни позову (мін. 1 прожитковий мінімум). Правильно визначте підсудність та ціну позову.',
+      template:`_______ РАЙОННИЙ СУД МІСТА ХАРКОВА
+
+ПОЗИВАЧ:   Мороз Костянтин Сергійович
+           Адреса реєстрації: 61000, м. Харків, вул. Пушкінська, 22, кв. 14
+           Адреса фактичного проживання: та сама
+           Реєстраційний номер облікової картки платника податків: 3456789012
+           тел.: +38 066 555-66-77
+
+ВІДПОВІДАЧ: Бондаренко Тетяна Олексіївна
+            Адреса реєстрації: 61100, м. Харків, вул. Клочківська, 99, кв. 5
+            Реєстраційний номер облікової картки платника податків: 9876543210
+
+ЦІНА ПОЗОВУ: 400 942,00 грн
+СУДОВИЙ ЗБІР: 4 009,42 грн (1% від ціни позову)
+
+ПОЗОВНА ЗАЯВА
+про стягнення боргу за договором позики,
+процентів за користування коштами та процентів за прострочення
+
+І. ФАКТИЧНІ ОБСТАВИНИ СПРАВИ
+
+01 червня 2023 року між Морозом Костянтином Сергійовичем (далі — Позивач, Позикодавець) та Бондаренко Тетяною Олексіївною (далі — Відповідач, Позичальниця) укладено Договір позики, посвідчений приватним нотаріусом Харківського міського нотаріального округу Сидоренко Н.В., за реєстровим номером 1456, відповідно до якого Позивач надав Відповідачу у позику грошові кошти у сумі 350 000,00 (триста п'ятдесят тисяч) гривень строком до 01 грудня 2023 року під 15% (п'ятнадцять відсотків) річних.
+
+Позивач виконав свій обов'язок у повному обсязі: кошти у сумі 350 000,00 грн передані Відповідачу готівкою 01.06.2023, що підтверджується розпискою, яка є невід'ємною частиною нотаріально посвідченого договору позики.
+
+01 грудня 2023 року настав строк повернення позики. Проте Відповідач не повернула ні суму основного боргу, ні нараховані відсотки. Позивач неодноразово намагався зв'язатися з Відповідачем для вирішення питання у добровільному порядку, однак відповідач на дзвінки не реагує та місце проживання не змінювала.
+
+05 грудня 2023 року Позивач направив Відповідачу рекомендованим листом з повідомленням про вручення (трек-номер UA654321XXXXXX) вимогу про повернення суми боргу та нарахованих процентів протягом 7 днів. Лист вручено адресату 09.12.2023. Відповідь на вимогу не надходила, борг не повернено.
+
+ІІ. РОЗРАХУНОК ПОЗОВНИХ ВИМОГ
+
+1. Основна сума позики: 350 000,00 грн.
+
+2. Проценти за користування позикою (15% річних):
+   Договором встановлено 15% річних.
+   Період: з 01.06.2023 по 01.04.2024 = 10 місяців = 305 днів.
+   Розрахунок: 350 000,00 × 15% / 365 × 305 = 43 835,62 грн.
+   Прийнято: 43 835,00 грн.
+
+3. Три відсотки річних за прострочення (ст. 625 ЦКУ):
+   Нараховуються з дати прострочення — 02.12.2023 по 01.04.2024 = 122 дні.
+   Розрахунок: 350 000,00 × 3% / 365 × 122 = 3 510,96 грн.
+   Прийнято: 3 510,00 грн.
+
+4. Витрати на правничу допомогу: 15 000,00 грн
+   (підтверджуються договором про надання правничої допомоги та актом виконаних робіт).
+
+Загальна ціна позову (без витрат на ПД): 350 000,00 + 43 835,00 + 3 510,00 = 397 345,00 грн.
+Судовий збір (1%): 3 973,45 грн (округлено до 3 974,00 грн).
+
+ІІІ. ПРАВОВЕ ОБҐРУНТУВАННЯ
+
+Відповідно до ст. 1046 ЦКУ за договором позики одна сторона (позикодавець) передає у власність другій стороні (позичальникові) грошові кошти або інші речі, визначені родовими ознаками, а позичальник зобов'язується повернути позикодавцеві таку ж суму грошових коштів (суму позики) або таку ж кількість речей того ж роду та такої ж якості. Договір позики є укладеним з моменту передання грошей або інших речей, визначених родовими ознаками.
+
+Статтею 1047 ЦКУ встановлено, що договір позики укладається у письмовій формі, якщо його сума не менш як у десять разів перевищує встановлений законом розмір неоподатковуваного мінімуму доходів громадян, а у випадках, коли позикодавцем є юридична особа, — незалежно від суми. На підтвердження договору позики та його умов може бути представлена розписка позичальника або інший документ, який посвідчує передання йому позикодавцем визначеної грошової суми. У цій справі договір посвідчений нотаріусом, що є безспірним доказом його укладення.
+
+Статтею 1049 ЦКУ встановлено, що позичальник зобов'язаний повернути позику у строк, визначений договором. У разі неповернення боргу у строк позикодавець має право вимагати стягнення суми боргу та нарахованих за договором процентів.
+
+Право Позивача на стягнення процентів у розмірі 15% річних підтверджується ст. 1048 ЦКУ, відповідно до якої позикодавець має право на одержання від позичальника процентів від суми позики, якщо інше не встановлено договором або законом.
+
+Три відсотки річних нараховуються відповідно до ч. 2 ст. 625 ЦКУ незалежно від укладеного договору, оскільки є законною відповідальністю боржника за прострочення грошового зобов'язання.
+
+Відповідно до ст. 141 ЦПК витрати на правничу допомогу стягуються з відповідача у разі задоволення позову.
+
+IV. ПРОХАЛЬНА ЧАСТИНА
+
+На підставі ст. 175, 177 ЦПК України, ст. 1046–1049, 625 ЦКУ,
+
+ПРОШУ СУД:
+
+1. Стягнути з Бондаренко Тетяни Олексіївни на користь Мороза Костянтина Сергійовича основну суму позики у розмірі 350 000 (триста п'ятдесят тисяч) гривень 00 копійок.
+
+2. Стягнути проценти за користування позикою у розмірі 43 835 (сорок три тисячі вісімсот тридцять п'ять) гривень 00 копійок.
+
+3. Стягнути три відсотки річних за прострочення у розмірі 3 510 (три тисячі п'ятсот десять) гривень 00 копійок.
+
+4. Стягнути судовий збір у розмірі 3 974 (три тисячі дев'ятсот сімдесят чотири) гривні 00 копійок.
+
+5. Стягнути витрати на правничу допомогу у розмірі 15 000 (п'ятнадцять тисяч) гривень 00 копійок.
+
+ДОДАТКИ:
+1. Нотаріально посвідчений договір позики з розпискою від 01.06.2023 — 3 арк.
+2. Вимога від 05.12.2023 з поштовим відправленням та підтвердженням вручення — 3 арк.
+3. Розрахунок позовних вимог — 1 арк.
+4. Договір про надання правничої допомоги та акт виконаних робіт — 4 арк.
+5. Квитанція про сплату судового збору — 1 арк.
+
+«01» квітня 2024 року
+
+Позивач                   _________________ К.С. Мороз`
+    },
+    {
+      id:'v2', num:'ЦПС-02',
+      title:'Відшкодування шкоди від ДТП',
+      parties:'Позивач: Петренко О.В. · Відповідач: Коваленко А.М.',
+      tag:'Деліктна відповідальність',
+      desc:'12.03.2024 на вул. Хрещатик в Києві стався ДТП: відповідач виїхав на червоний — зіткнення з автомобілем позивача. Пошкодження авто: висновок експерта — 87 500 грн. Тілесні ушкодження: перелом ключиці, 45 днів лікарняного, втрачений заробіток 42 000 грн/міс × 1,5 міс = 63 000 грн. Вина відповідача — постанова про адмправопорушення. Моральна шкода 30 000 грн.',
+      req:'Складіть позовну заяву про відшкодування майнової (87 500 + 63 000 грн) та моральної шкоди (30 000 грн). Визначте підсудність, судовий збір 1% від майнових вимог; немайнові — окремо.',
+      template:`ШЕВЧЕНКІВСЬКИЙ РАЙОННИЙ СУД МІСТА КИЄВА
+
+ПОЗИВАЧ:    Петренко Олег Васильович
+            Адреса: 01030, м. Київ, вул. Пушкінська, 36, кв. 42
+            РНОКПП: 2345678901
+            тел.: +38 097 777-88-99
+            Представник: адвокат Ніколаєва Юлія Петрівна
+            Свідоцтво адвоката України № 7890/22
+
+ВІДПОВІДАЧ: Коваленко Андрій Миколайович
+            Адреса: 01030, м. Київ, вул. Тарасівська, 8, кв. 17
+            РНОКПП: 0987654321
+
+ЦІНА ПОЗОВУ: 150 500,00 грн (майнові вимоги)
+СУДОВИЙ ЗБІР: 1 505,00 грн (1% від майнових вимог)
+              + 3 028,00 грн (1 прожитковий мінімум — за вимогу про моральну шкоду)
+
+ПОЗОВНА ЗАЯВА
+про відшкодування майнової та моральної шкоди,
+завданої внаслідок дорожньо-транспортної пригоди
+
+І. ФАКТИЧНІ ОБСТАВИНИ СПРАВИ
+
+12 березня 2024 року о 14:45 на перехресті вулиць Хрещатик та Богдана Хмельницького у м. Києві сталася дорожньо-транспортна пригода (далі — ДТП) за участю двох транспортних засобів:
+— автомобіль Toyota Camry, д. н. з. АА 1234 ВС (власник та водій — Позивач);
+— автомобіль Honda Civic, д. н. з. КА 5678 АМ (власник та водій — Відповідач).
+
+Обставини ДТП: Відповідач, керуючи автомобілем Honda Civic, проїхав на заборонний (червоний) сигнал світлофора, чим порушив п. 8.2 Правил дорожнього руху України, і зіткнувся з автомобілем Позивача, що рухався на дозволений (зелений) сигнал. Вина Відповідача підтверджена постановою Шевченківського відділу поліції ГУНП у м. Києві від 15.03.2024 № 80/2024, що набрала законної сили.
+
+Майнова шкода автомобілю:
+Внаслідок ДТП автомобіль Позивача Toyota Camry отримав значні пошкодження (капот, передня ліва стійка, фара, бампер). Відповідно до Висновку автотоварознавчої експертизи ТОВ «Авто-Експерт» № АЕ-2024/156 від 20.03.2024 вартість відновлювального ремонту автомобіля з урахуванням зносу складає 87 500,00 (вісімдесят сім тисяч п'ятсот) гривень.
+
+Шкода здоров'ю Позивача:
+Внаслідок ДТП Позивач отримав закритий перелом лівої ключиці, що підтверджується:
+— Довідкою КНП «Олександрівська лікарня м. Києва» від 12.03.2024 про звернення по медичну допомогу;
+— Випискою з медичної карти від 12.03.2024, діагноз S42.0;
+— Листком непрацездатності № 456789 від 12.03.2024 по 25.04.2024 (45 днів).
+
+Середньомісячний заробіток Позивача за місяць, що передував ДТП, становив 42 000,00 грн (Довідка роботодавця — ПрАТ «Технологія» від 28.04.2024). Сума втраченого заробітку за 45 днів непрацездатності: 42 000,00 / 30 × 45 = 63 000,00 грн.
+
+Моральна шкода:
+Внаслідок ДТП Позивач зазнав фізичного болю та страждань у зв'язку з травмою та лікуванням (щоденні перев'язки, реабілітація), психологічного стресу через вимушену перерву в роботі та фінансові труднощі. Моральна шкода Позивачем оцінюється у 30 000,00 грн.
+
+ІІ. ПРАВОВЕ ОБҐРУНТУВАННЯ
+
+Відповідно до ст. 1166 ЦКУ майнова шкода, завдана неправомірними рішеннями, діями чи бездіяльністю особистим немайновим правам фізичної або юридичної особи, а також шкода, завдана майну фізичної або юридичної особи, відшкодовується в повному обсязі особою, яка її завдала. Особа, яка завдала шкоди, звільняється від її відшкодування, якщо вона доведе, що шкоди завдано не з її вини. Вина Відповідача підтверджена постановою про адміністративне правопорушення.
+
+Відповідно до ст. 1187 ЦКУ шкода, завдана джерелом підвищеної небезпеки, відшкодовується особою, яка на відповідній правовій підставі (право власності, інше речове право, договір підряду, оренди тощо) володіє транспортним засобом, механізмом, іншим об'єктом, використання, зберігання або утримання якого створює підвищену небезпеку. Транспортний засіб є джерелом підвищеної небезпеки.
+
+Право Позивача на відшкодування шкоди здоров'ю, зокрема втраченого заробітку, гарантується ст. 1195 ЦКУ: фізична особа, яка завдала шкоди каліцтвом або іншим ушкодженням здоров'я фізичній особі, зобов'язана відшкодувати потерпілому заробіток (дохід), втрачений ним внаслідок втрати чи зменшення професійної або загальної працездатності.
+
+Право Позивача на відшкодування моральної шкоди підтверджується ст. 23 ЦКУ та ст. 1167 ЦКУ. Відповідно до ч. 3 ст. 23 ЦКУ моральна шкода відшкодовується незалежно від майнової шкоди, яка підлягає відшкодуванню, та не пов'язана з розміром цього відшкодування.
+
+ІІІ. ПРОХАЛЬНА ЧАСТИНА
+
+На підставі ст. 175, 176 ЦПК України, ст. 23, 1166, 1167, 1187, 1195 ЦКУ,
+
+ПРОШУ СУД:
+
+1. Стягнути з Коваленка Андрія Миколайовича на користь Петренка Олега Васильовича вартість відновлювального ремонту автомобіля у розмірі 87 500 (вісімдесят сім тисяч п'ятсот) гривень 00 копійок.
+
+2. Стягнути суму втраченого заробітку у розмірі 63 000 (шістдесят три тисячі) гривень 00 копійок.
+
+3. Стягнути відшкодування моральної шкоди у розмірі 30 000 (тридцять тисяч) гривень 00 копійок.
+
+4. Стягнути судовий збір у розмірі 1 505 (одна тисяча п'ятсот п'ять) гривень + 3 028 (три тисячі двадцять вісім) гривень.
+
+5. Стягнути витрати на правничу допомогу.
+
+ДОДАТКИ:
+1. Постанова від 15.03.2024 № 80/2024 про адміністративне правопорушення — 2 арк.
+2. Висновок автотоварознавчої експертизи № АЕ-2024/156 від 20.03.2024 — 8 арк.
+3. Медична довідка від 12.03.2024; виписка з медичної карти — 3 арк.
+4. Листок непрацездатності № 456789 — 1 арк.
+5. Довідка роботодавця про середньомісячний заробіток — 1 арк.
+6. Розрахунок позовних вимог — 1 арк.
+7. Квитанції про сплату судового збору — 2 арк.
+8. Ордер адвоката — 1 арк.
+
+«25» квітня 2024 року
+
+Адвокат                    _________________ Ю.П. Ніколаєва
+                            Свідоцтво № 7890/22`
+    },
+    {
+      id:'v3', num:'ЦПС-03',
+      title:'Захист прав споживача (неякісний товар)',
+      parties:'Позивач: Гончаренко В.П. · Відповідач: ТОВ «Техномаркет»',
+      tag:'Захист прав споживачів',
+      desc:'Гончаренко В.П. придбала пральну машину Samsung за 18 900 грн (чек від 05.01.2024). Через 2 місяці — виробничий дефект, підтверджений актом сервісного центру від 10.03.2024. Продавець відмовив у поверненні, запропонував ремонт 45 днів. Претензія від 15.03.2024 відхилена 22.03.2024. Вимоги: повернення 18 900 грн, пеня 3%/день (9 днів = 5 103 грн), моральна шкода 5 000 грн, штраф 25%. Споживачі звільнені від судового збору.',
+      req:'Складіть позовну заяву до місцевого суду за місцем проживання споживача. Зверніть увагу на звільнення від судового збору. Правильно розрахуйте штраф 25% і пеню.',
+      template:`ДАРНИЦЬКИЙ РАЙОННИЙ СУД МІСТА КИЄВА
+
+ПОЗИВАЧ:   Гончаренко Валентина Петрівна
+           Адреса: 02094, м. Київ, вул. Бориспільська, 12, кв. 78
+           РНОКПП: 4567890123
+           тел.: +38 063 111-22-33
+
+ВІДПОВІДАЧ: Товариство з обмеженою відповідальністю «ТЕХНОМАРКЕТ»
+            Місцезнаходження: 01001, м. Київ, просп. Берестейський, 130
+            Код ЄДРПОУ: 11223344
+            (магазин «Техномаркет», м. Київ, просп. Берестейський, 130)
+
+ЦІНА ПОЗОВУ: 28 765,75 грн
+СУДОВИЙ ЗБІР: 0 грн (звільнена відповідно до ч. 3 ст. 22 ЗУ «Про захист прав споживачів»)
+
+ПОЗОВНА ЗАЯВА
+про захист прав споживача, повернення вартості товару неналежної якості,
+стягнення пені, штрафу та моральної шкоди
+
+І. ФАКТИЧНІ ОБСТАВИНИ СПРАВИ
+
+05 січня 2024 року Гончаренко Валентина Петрівна (далі — Позивач) придбала у роздрібній торговій мережі ТОВ «Техномаркет» (далі — Відповідач, Продавець), що розташована за адресою: м. Київ, просп. Берестейський, 130, пральну машину торгової марки Samsung, модель WW70A4S21CE (далі — Товар), вартістю 18 900,00 (вісімнадцять тисяч дев'ятсот) гривень, що підтверджується фіскальним чеком № ФЧ-20240105-4521.
+
+Разом з Товаром Позивачу було надано Гарантійний талон № GT-2024-7856 строком 24 місяці з дати продажу.
+
+Приблизно 05 березня 2024 року — через 2 місяці після придбання — під час звичайного використання в пральній машині виявлено виробничий дефект: у барабані утворилася наскрізна тріщина кожуха, внаслідок чого відбувалося витікання води. Позивач звернулась до авторизованого сервісного центру «Samsung-Сервіс» (м. Київ, вул. Дегтярівська, 8).
+
+10 березня 2024 року сервісний центр склав Акт технічного огляду № СО-2024-1892, в якому зафіксовано: «Виявлено тріщину кожуха барабана. Дефект носить виробничий (заводський) характер, не є наслідком механічного пошкодження або неправильної експлуатації. Відновлювальний ремонт недоцільний».
+
+15 березня 2024 року Позивач звернулась до Відповідача з письмовою претензією № 1 від 15.03.2024 (зареєстровано вхідним № 234 від 15.03.2024), в якій на підставі ст. 8 ЗУ «Про захист прав споживачів» вимагала повернення повної вартості Товару — 18 900,00 грн — у зв'язку з виявленим виробничим дефектом.
+
+22 березня 2024 року Відповідач листом № 45/В від 22.03.2024 відмовив у задоволенні претензії, запропонувавши проведення гарантійного ремонту строком до 45 робочих днів. Відповідно до ч. 11 ст. 8 ЗУ «Про захист прав споживачів» споживач не зобов'язаний погоджуватись на ремонт і має право вимагати заміни або повернення коштів.
+
+ІІ. РОЗРАХУНОК ПОЗОВНИХ ВИМОГ
+
+1. Вартість Товару (повернення): 18 900,00 грн.
+
+2. Пеня за прострочення повернення коштів:
+   Відповідно до ч. 5 ст. 10 ЗУ «Про захист прав споживачів» за прострочення виконання вимоги споживача продавець сплачує споживачеві за кожний день (кожну годину, якщо тривалість визначена у годинах) прострочення неустойку (пеню) у розмірі одного відсотка вартості товару.
+   Однак за загальним правилом пеня за прострочення виплати вартості товару відповідно до ч. 5 ст. 10 ЗУ «ПЗС» — 1% на день.
+   Примітка: ч. 5 ст. 8 ЗУ «ПЗС» встановлює пеню 1% від вартості товару за кожен день прострочення.
+   Кількість днів прострочення (з 29.03.2024 — кінець 7-денного строку по 06.04.2024): 9 днів.
+   Розрахунок: 18 900,00 × 1% × 9 = 1 701,00 грн.
+
+3. Штраф на підставі ч. 7 ст. 23 ЗУ «Про захист прав споживачів»:
+   За рішенням суду з продавця, що порушив права споживача, стягується штраф у розмірі 25% від вартості товару.
+   Розрахунок: 18 900,00 × 25% = 4 725,00 грн.
+
+4. Моральна шкода: 5 000,00 грн.
+
+Загальна ціна позову (майнова частина): 18 900,00 + 1 701,00 + 4 725,00 = 25 326,00 грн.
+Вимога про моральну шкоду — немайнова: + 5 000,00 грн.
+
+ІІІ. ПРАВОВЕ ОБҐРУНТУВАННЯ
+
+Відповідно до ч. 1 ст. 8 ЗУ «Про захист прав споживачів» у разі виявлення протягом встановленого гарантійного строку недоліків споживач має право за своїм вибором вимагати: безоплатного усунення недоліків; зменшення ціни; заміни на товар аналогічної марки (моделі, артикулу, модифікації) належної якості; розірвання договору купівлі-продажу та повернення сплаченої за товар грошової суми.
+
+Оскільки Відповідач відмовився задовольнити вимогу про повернення вартості Товару та запропонував виключно ремонт (чим обмежив право вибору споживача), Позивач правомірно наполягає на розірванні договору і поверненні коштів.
+
+Пеня нараховується на підставі ч. 5 ст. 10 ЗУ «ПЗС»: за кожний день прострочення виконання вимоги споживача продавець сплачує 1% вартості товару. Строк виконання вимоги — 7 днів з моменту її пред'явлення (ч. 4 ст. 8 ЗУ «ПЗС»). Після закінчення 7-денного строку (22.03.2024 + 7 = 29.03.2024) розпочалося нарахування пені.
+
+Штраф у розмірі 25% стягується судом на підставі ч. 1 ст. 24 ЗУ «Про захист прав споживачів» — за порушення прав споживача (відмову від задоволення законних вимог).
+
+Моральна шкода відшкодовується відповідно до ч. 2 ст. 23 ЦКУ та ст. 4 ЗУ «Про захист прав споживачів»: суб'єкт господарювання зобов'язаний відшкодувати моральну шкоду споживачу, завдану внаслідок порушення його прав.
+
+Звільнення від судового збору: споживачі звільняються від сплати судового збору за позовами, пов'язаними із захистом їхніх прав, відповідно до ч. 3 ст. 22 ЗУ «Про захист прав споживачів» та пп. 3 п. 1 ч. 1 ст. 5 ЗУ «Про судовий збір».
+
+IV. ПРОХАЛЬНА ЧАСТИНА
+
+На підставі ст. 175, 176 ЦПК України, ст. 8, 10, 22, 23, 24 ЗУ «Про захист прав споживачів», ст. 23 ЦКУ,
+
+ПРОШУ СУД:
+
+1. Зобов'язати ТОВ «Техномаркет» (ЄДРПОУ 11223344) повернути Гончаренко Валентині Петрівні вартість товару неналежної якості — пральної машини Samsung WW70A4S21CE — у розмірі 18 900 (вісімнадцять тисяч дев'ятсот) гривень 00 копійок.
+
+2. Стягнути пеню за прострочення виконання вимоги споживача у розмірі 1 701 (одна тисяча сімсот одна) гривня 00 копійок.
+
+3. Стягнути штраф у розмірі 4 725 (чотири тисячі сімсот двадцять п'ять) гривень 00 копійок.
+
+4. Стягнути відшкодування моральної шкоди у розмірі 5 000 (п'ять тисяч) гривень 00 копійок.
+
+5. Стягнути витрати на правничу допомогу.
+
+ДОДАТКИ:
+1. Фіскальний чек № ФЧ-20240105-4521 від 05.01.2024 — 1 арк.
+2. Гарантійний талон № GT-2024-7856 — 1 арк.
+3. Акт технічного огляду № СО-2024-1892 від 10.03.2024 — 2 арк.
+4. Претензія від 15.03.2024 з вхідним штампом — 2 арк.
+5. Відповідь Відповідача № 45/В від 22.03.2024 — 1 арк.
+6. Розрахунок позовних вимог — 1 арк.
+
+«06» квітня 2024 року
+
+Позивач                   _________________ В.П. Гончаренко`
+    },
+    {
+      id:'v4', num:'ЦПС-04',
+      title:'Розірвання шлюбу та поділ майна',
+      parties:'Позивач: Сидоренко О.М. · Відповідач: Сидоренко Д.В.',
+      tag:'Сімейне право / майно',
+      desc:'Подружжя Сидоренко перебуває в шлюбі з 2015 р. У 2019 р. придбана квартира за спільні кошти (2 800 000 грн). Є автомобіль Honda CR-V 2021 (920 000 грн) — відповідач стверджує, що куплений на подаровані батьками кошти. Спільна дитина 6 років, залишається з матір\'ю. Фактично роздільно живуть з лютого 2024 р. Позивачка — Сидоренко О.М.',
+      req:'Складіть позовну заяву про розірвання шлюбу та поділ спільного нажитого майна (квартира + авто). Обґрунтуйте презумпцію спільності майна. Судовий збір 1% від ціни позову (майнові вимоги) + фіксована частина за немайнові.',
+      template:`ГОЛОСІЇВСЬКИЙ РАЙОННИЙ СУД МІСТА КИЄВА
+
+ПОЗИВАЧ:   Сидоренко Олена Миколаївна
+           Адреса: 03039, м. Київ, просп. Голосіївський, 44, кв. 22
+           РНОКПП: 5678901234
+           тел.: +38 067 222-33-44
+           Представник: адвокат Мельник Тетяна Олексіївна
+           Свідоцтво адвоката України № 2345/23
+
+ВІДПОВІДАЧ: Сидоренко Денис Вікторович
+            Адреса: 03039, м. Київ, просп. Голосіївський, 44, кв. 22
+            РНОКПП: 6789012345
+
+ЦІНА ПОЗОВУ: 1 860 000,00 грн (½ частка у праві спільної власності на обидва об'єкти)
+СУДОВИЙ ЗБІР: 18 600,00 грн (1% від ціни позову) + 3 028,00 грн (немайнова вимога про розірвання шлюбу)
+
+ПОЗОВНА ЗАЯВА
+про розірвання шлюбу та поділ спільного майна подружжя
+
+І. ФАКТИЧНІ ОБСТАВИНИ СПРАВИ
+
+14 квітня 2015 року між Сидоренко (до шлюбу — Романченко) Оленою Миколаївною (далі — Позивач) та Сидоренком Денисом Вікторовичем (далі — Відповідач) зареєстровано шлюб, актовий запис № 289 від 14.04.2015, відділ РАЦС Голосіївського р-ну м. Києва (свідоцтво серія КВ № 456789).
+
+Від шлюбу сторони мають спільну неповнолітню дитину — Сидоренка Максима Денисовича, 10 березня 2018 року народження. Дитина проживає разом з матір'ю (Позивачем) та перебуває на її утриманні; питання місця проживання дитини погоджено сторонами.
+
+Починаючи з лютого 2024 року подружжя фактично припинило шлюбні відносини: Відповідач виїхав із сімейного помешкання. Спільне господарство не ведеться. Примирення Позивач вважає неможливим через повне руйнування стосунків. Відповідач не заперечує проти розірвання шлюбу, однак не погоджується щодо поділу майна.
+
+СПІЛЬНЕ МАЙНО ПОДРУЖЖЯ:
+
+1. Квартира, розташована за адресою: м. Київ, просп. Голосіївський, 44, кв. 22, загальна площа 85 кв. м — придбана за Договором купівлі-продажу від 20 квітня 2019 року за ціною 2 800 000,00 грн. Кошти на купівлю квартири заощаджені сторонами у шлюбі. Право власності зареєстровано на ім'я Відповідача. Ринкова вартість квартири — 2 800 000,00 грн (підтверджується звітом про оцінку майна).
+
+2. Автомобіль Honda CR-V 2021 р. в., д. н. з. КА 1122 БВ — придбаний 15 червня 2022 року за ціною 920 000,00 грн, зареєстрований на ім'я Відповідача. Відповідач стверджує, що автомобіль придбано виключно за рахунок грошей, подарованих його батьками. Позивач не погоджується з цим і вважає кошти спільними, оскільки жодних документів (угоди про дарування, банківських переказів) на підтвердження слів Відповідача не існує.
+
+ІІ. ПРАВОВЕ ОБҐРУНТУВАННЯ
+
+Стаття 106 ЦПК України дозволяє об'єднати в одній позовній заяві кілька вимог, якщо вони пов'язані між собою. Вимоги про розірвання шлюбу та поділ майна є нерозривно пов'язаними у сімейно-правовому відношенні.
+
+Відповідно до ч. 1 ст. 105 СКУ шлюб розривається судом, якщо буде встановлено, що подальше спільне життя подружжя і збереження шлюбу суперечило б інтересам одного з них або їхніх дітей. Наявність неповнолітньої дитини не є перешкодою для розірвання шлюбу (ч. 2 ст. 110 СКУ), проте суд може не приймати від подружжя заяву про розлучення до досягнення дитиною одного року — у цій справі дитині 6 років, тому обмеження не застосовується.
+
+Відповідно до ст. 60 СКУ майно, набуте подружжям за час шлюбу, є їхньою спільною сумісною власністю, якщо інше не встановлено договором або законом. Ця норма закріплює презумпцію спільності майна подружжя: майно, набуте під час шлюбу, вважається спільним, доки інше не доведено у судовому порядку.
+
+Стосовно квартири: придбання відбулось у 2019 р. — під час шлюбу, за кошти обох із подружжя; право власності зареєстровано на ім'я Відповідача, однак це не спростовує спільності права власності (ч. 2 ст. 60 СКУ).
+
+Стосовно автомобіля: Відповідач стверджує, що кошти на придбання були подаровані його батьками, проте згідно з ч. 3 ст. 62 СКУ особисте майно одного з подружжя є таким, якщо воно набуте ним під час шлюбу, але за кошти, що належали йому особисто. Тягар доведення покладається на того, хто стверджує особисту природу майна, — тобто на Відповідача. За відсутності належних доказів (договору дарування, банківського переказу тощо) автомобіль підпадає під презумпцію спільності.
+
+Відповідно до ст. 69, 70 СКУ дружина та чоловік мають право на поділ майна, що належить їм на праві спільної сумісної власності, незалежно від розірвання шлюбу. При поділі спільного майна подружжя частки майна дружини та чоловіка є рівними, якщо інше не визначено домовленістю між ними або шлюбним договором (ч. 1 ст. 70 СКУ).
+
+З огляду на рівність часток, кожному з подружжя належить по 1/2 частки у:
+— квартирі вартістю 2 800 000,00 грн: частка Позивача — 1 400 000,00 грн;
+— автомобілі вартістю 920 000,00 грн: частка Позивача — 460 000,00 грн.
+Загальна ціна позову (майнова частина): 1 860 000,00 грн.
+
+ІІІ. ПРОХАЛЬНА ЧАСТИНА
+
+На підставі ст. 175, 177 ЦПК України, ст. 60, 69, 70, 105, 110 СКУ,
+
+ПРОШУ СУД:
+
+1. Розірвати шлюб між Сидоренко Оленою Миколаївною та Сидоренком Денисом Вікторовичем, зареєстрований 14 квітня 2015 року, актовий запис № 289 відділу РАЦС Голосіївського р-ну м. Києва.
+
+2. Визнати спільним майном подружжя квартиру (м. Київ, просп. Голосіївський, 44, кв. 22) та автомобіль Honda CR-V 2021 р. в. (д. н. з. КА 1122 БВ).
+
+3. Виділити Сидоренко Олені Миколаївні у власність 1/2 частку квартири (м. Київ, просп. Голосіївський, 44, кв. 22) вартістю 1 400 000 (один мільйон чотириста тисяч) гривень.
+
+4. Виділити Сидоренко Олені Миколаївні у власність 1/2 частку автомобіля Honda CR-V 2021 р. в. (д. н. з. КА 1122 БВ) вартістю 460 000 (чотириста шістдесят тисяч) гривень.
+
+5. Стягнути з Відповідача компенсацію вартості частки у разі неможливості реального поділу — на розсуд суду.
+
+6. Стягнути судові витрати.
+
+ДОДАТКИ:
+1. Свідоцтво про укладення шлюбу — 1 арк.
+2. Свідоцтво про народження дитини — 1 арк.
+3. Договір купівлі-продажу квартири від 20.04.2019 — 4 арк.
+4. Витяг з Державного реєстру речових прав щодо квартири — 2 арк.
+5. Свідоцтво про реєстрацію транспортного засобу Honda CR-V — 1 арк.
+6. Звіт про оцінку квартири — 6 арк.
+7. Квитанції про сплату судового збору — 2 арк.
+8. Ордер адвоката — 1 арк.
+
+«15» квітня 2024 року
+
+Адвокат                    _________________ Т.О. Мельник
+                            Свідоцтво № 2345/23`
+    },
+    {
+      id:'v5', num:'ЦПС-05',
+      title:'Визнання права власності на нерухомість',
+      parties:'Позивач: Ковальчук Н.І. · Відповідач: Сільська рада',
+      tag:'Право власності / нерухомість',
+      desc:'Ковальчук Н.І. відкрито та добросовісно користується земельною ділянкою 0,12 га і будинком у с. Вишнівка з 1995 р. після смерті батька. Спадщину не оформлено — нотаріус відмовив через відсутність документів. Будинок зведено у 1960-х до реєстрації. Позивачка сплачує комунальні платежі, є свідки. Відповідач — Вишнівська сільська рада.',
+      req:'Складіть позовну заяву про визнання права власності на підставі набувальної давності (ст. 344 ЦКУ) та/або ст. 392 ЦКУ. Ціна позову — оцінка нерухомості (600 000 грн). Судовий збір 1%.',
+      template:`БОРИСПІЛЬСЬКИЙ РАЙОННИЙ СУД КИЇВСЬКОЇ ОБЛАСТІ
+
+ПОЗИВАЧ:   Ковальчук Надія Іванівна
+           Адреса: с. Вишнівка, вул. Центральна, 8, Бориспільський р-н, Київська обл., 08340
+           РНОКПП: 6789012346
+           тел.: +38 050 444-55-66
+           Представник: адвокат Бондаренко Олексій Іванович
+           Свідоцтво адвоката України № 4567/21
+
+ВІДПОВІДАЧ: Вишнівська сільська рада Бориспільського р-ну Київської обл.
+            Адреса: с. Вишнівка, вул. Центральна, 1, Бориспільський р-н, 08340
+            Код ЄДРПОУ: 04375218
+
+ТРЕТЯ ОСОБА: Бориспільська районна державна адміністрація Київської обл.
+             (як орган, що здійснює державну реєстрацію прав на нерухомість)
+
+ЦІНА ПОЗОВУ: 600 000,00 грн (оцінка нерухомого майна)
+СУДОВИЙ ЗБІР: 6 000,00 грн (1% від ціни позову)
+
+ПОЗОВНА ЗАЯВА
+про визнання права власності на земельну ділянку та житловий будинок
+на підставі набувальної давності та спадкування за звичаєм
+
+І. ФАКТИЧНІ ОБСТАВИНИ СПРАВИ
+
+Ковальчук (до шлюбу — Куценко) Надія Іванівна, 1965 р. н., є єдиною донькою та спадкоємцем Куценка Івана Петровича, 1939 р. н., який помер 10 вересня 1995 року (свідоцтво про смерть серія КВ № 345678 від 15.09.1995).
+
+Спадкодавець Куценко І.П. проживав та вів господарство у с. Вишнівка, вул. Центральна, 8, де знаходяться: житловий будинок загальною площею 78,5 кв. м, 1960-х р. побудови, та земельна ділянка площею 0,12 га (кадастровий номер відсутній; ділянка фактично використовується як присадибна).
+
+Будинок зведено батьком Позивача у 1965–1967 роках власними силами. Документи про право власності або право користування земельною ділянкою у спадкодавця не збереглись (у той час реєстрація приватної власності не здійснювалась у сучасному розумінні). Відповідно до архівних відомостей будинок зафіксований у похозяйственній книзі Вишнівської сільської ради за 1975–1985 роки за Куценком І.П.
+
+Починаючи з жовтня 1995 року Позивач відкрито та безперервно проживає у вказаному будинку, веде господарство, здійснює технічне обслуговування та поточний ремонт, сплачує всі комунальні платежі (відповідні квитанції за 2000–2024 рр. додаються), підтримує будинок у належному санітарному стані, вирощує сільськогосподарські культури на земельній ділянці.
+
+У 2018 році Позивач звернулась до приватного нотаріуса Бориспільського нотаріального округу Луценко О.В. із заявою про видачу свідоцтва про право на спадщину. Постановою нотаріуса від 12.04.2018 у видачі свідоцтва відмовлено у зв'язку з відсутністю документів, що підтверджують право власності спадкодавця на будинок та земельну ділянку.
+
+У 2023 році Позивач намагалась оформити право власності через Центр надання адміністративних послуг. У зверненні від 10.01.2023 також отримала відмову з підстав відсутності правовстановлюючих документів.
+
+ІІ. ПРАВОВЕ ОБҐРУНТУВАННЯ
+
+Відповідно до ст. 344 ЦКУ особа, яка добросовісно заволоділа чужим майном і продовжує відкрито, безперервно та як своє власне володіти нерухомим майном протягом десяти років або рухомим майном — протягом п'яти років, набуває право власності на це майно (набувальна давність).
+
+Умови набувальної давності у цій справі:
+— добросовісність: Позивач заволоділа майном після смерті батька як єдиний спадкоємець, вважаючи це своїм;
+— відкритість: Позивач проживала у будинку протягом усього часу, що відоме сусідам та підтверджується довідками сільради про реєстрацію місця проживання;
+— безперервність: безперервне проживання з 1995 по 2024 р. — 29 років (законна вимога: 10 років) — підтверджується квитанціями про сплату комунальних платежів;
+— своєрідність: Позивач поводилась із майном як власним — здійснювала ремонт, несла витрати, вела господарство.
+
+Усі чотири умови набувальної давності виконані; відтак Позивач набула право власності на будинок та земельну ділянку в порядку ст. 344 ЦКУ.
+
+Додатково: відповідно до ст. 392 ЦКУ власник майна може пред'явити позов про визнання його права власності, якщо це право оспорюється або не визнається іншою особою, а також у разі втрати ним документа, що засвідчує його право власності. Хоча первинним власником був батько, а не сама Позивач, ця норма може застосовуватись у сукупності зі ст. 344 ЦКУ для підтвердження виниклого права в судовому порядку.
+
+Згідно зі ст. 35 ЦПК справи про визнання права власності на нерухоме майно розглядаються місцевим загальним судом за місцем знаходження майна (виключна підсудність, ст. 30 ЦПК — нерухомість), тому позов подається до Бориспільського районного суду.
+
+ІІІ. ПРОХАЛЬНА ЧАСТИНА
+
+На підставі ст. 30, 175, 177 ЦПК України, ст. 344, 392 ЦКУ,
+
+ПРОШУ СУД:
+
+1. Визнати за Ковальчук Надією Іванівною право власності на житловий будинок загальною площею 78,5 кв. м, розташований за адресою: с. Вишнівка, вул. Центральна, 8, Бориспільський р-н, Київська обл.
+
+2. Визнати за Ковальчук Надією Іванівною право власності на земельну ділянку площею 0,12 га, що розташована за адресою: с. Вишнівка, вул. Центральна, 8, Бориспільський р-н, Київська обл. (цільове призначення — для ведення особистого сільського господарства).
+
+3. Стягнути судовий збір у розмірі 6 000 (шість тисяч) гривень 00 копійок з Відповідача у разі задоволення позову.
+
+ДОДАТКИ:
+1. Свідоцтво про смерть Куценка І.П. від 15.09.1995 — 1 арк.
+2. Документи про родинний зв'язок Позивача та спадкодавця — 2 арк.
+3. Похозяйственна книга Вишнівської сільської ради (виписка) — 3 арк.
+4. Довідка про реєстрацію місця проживання Позивача з 1995 р. — 1 арк.
+5. Квитанції про сплату комунальних платежів (2000–2024 рр.) — 30 арк.
+6. Постанова нотаріуса від 12.04.2018 про відмову у видачі свідоцтва — 2 арк.
+7. Відмова ЦНАП від 10.01.2023 — 2 арк.
+8. Показання свідків (4 особи) — нотаріально засвідчені — 8 арк.
+9. Звіт про оцінку нерухомого майна — 6 арк.
+10. Квитанція про сплату судового збору — 1 арк.
+11. Ордер адвоката — 1 арк.
+
+«10» квітня 2024 року
+
+Адвокат                    _________________ О.І. Бондаренко
+                            Свідоцтво № 4567/21`
+    }
+  ]
+};
+var curProc = 'comm';
+var selectedSc = null;
+var attempts = 0, best = 0, histArr = [];
+var stepTimer;
+
+// ═══════════════════════════════════════════════════════════
+// PROCESS SWITCH
+// ═══════════════════════════════════════════════════════════
+function switchProcess(p) {
+  curProc = p;
+  selectedSc = null;
+  document.getElementById('btnComm').className = 'proc-btn' + (p==='comm'?' active-comm':'');
+  document.getElementById('btnCiv').className  = 'proc-btn' + (p==='civ' ?' active-civ' :'');
+
+  // notice
+  var nb = document.getElementById('noticeBox');
+  if(p==='comm'){
+    nb.className='notice notice-comm';
+    nb.innerHTML='<span class="notice-icon">⚖️</span><div><strong>Господарський процес (ГПК України)</strong>Позов подається до господарського суду за місцезнаходженням відповідача. Обов\'язково зазначаються ЄДРПОУ сторін, ціна позову та судовий збір 1,5%. Правова аргументація посилається на норми ГКУ та ЦКУ. Деталі — у методичних підказках нижче.</div>';
+  } else {
+    nb.className='notice notice-civ';
+    nb.innerHTML='<span class="notice-icon">ℹ️</span><div><strong>Особливості цивільного процесу</strong>У цивільних справах підсудність визначається за місцем проживання відповідача (ст. 27 ЦПК). У сімейних та спадкових справах — спеціальна підсудність. Обов\'язковий досудовий порядок — лише у випадках, передбачених законом. Позовна заява подається відповідно до вимог ст. 175–177 ЦПК України.</div>';
+  }
+
+  // label colors
+  var isC = p==='comm';
+  var lc = isC?'comm':'civ';
+  ['scenLabel','inputLabel','resLabel','critLabel','analLabel','pcLabel','impLabel'].forEach(function(id){
+    var el=document.getElementById(id); if(el){el.className='sec-label '+lc;}
+  });
+
+  // update loading bar
+  var pf=document.getElementById('progFill');
+  pf.className='prog-fill '+(isC?'comm':'civ');
+
+  // update loading step active color
+  ['ls1','ls2','ls3','ls4','ls5'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el) el.className='ls';
+  });
+
+  // update buttons
+  var ba=document.getElementById('btnAnalyze');
+  ba.className='btn-primary '+(isC?'comm':'civ');
+  ba.textContent='Оцінити позовну заяву →';
+
+  // update copy btn
+  var cb=document.getElementById('copyBtn');
+  if(cb) cb.className='copy-btn '+(isC?'comm':'civ');
+
+  // update improved box
+  var ib=document.getElementById('improvedBox');
+  if(ib) ib.className='improved-box '+(isC?'comm':'civ')+'-box';
+
+  // hide desc & result
+  document.getElementById('scDescBox').classList.remove('show');
+  document.getElementById('resultCard').classList.remove('show');
+  document.getElementById('claimField').value='';
+  document.getElementById('charCount').textContent='0';
+
+  renderScenarios();
+}
+
+// ═══════════════════════════════════════════════════════════
+// RENDER SCENARIOS
+// ═══════════════════════════════════════════════════════════
+function renderScenarios(){
+  var grid=document.getElementById('scenGrid');
+  grid.innerHTML='';
+  var list=SCENARIOS[curProc];
+  list.forEach(function(sc){
+    var div=document.createElement('div');
+    div.className='sc-card';
+    div.innerHTML='<div class="sc-num">'+sc.num+'</div>'
+      +'<div class="sc-title">'+sc.title+'</div>'
+      +'<div class="sc-parties">'+sc.parties+'</div>'
+      +'<span class="sc-tag sc-tag-'+curProc+'">'+sc.tag+'</span>';
+    div.onclick=function(){ selectSc(sc,div); };
+    grid.appendChild(div);
+  });
+}
+
+function selectSc(sc, el){
+  selectedSc=sc;
+  document.querySelectorAll('.sc-card').forEach(function(c){ c.classList.remove('active-comm','active-civ'); });
+  el.classList.add('active-'+curProc);
+  document.getElementById('scDescLabel').className='sc-desc-label '+curProc;
+  document.getElementById('scDescLabel').textContent='Умова справи · '+sc.num;
+  document.getElementById('scDescText').textContent=sc.desc;
+  document.getElementById('scReq').className='sc-req '+curProc;
+  document.getElementById('scReqText').textContent=sc.req;
+  var box=document.getElementById('scDescBox');
+  box.className='sc-desc-box show '+(curProc==='comm'?'comm-active':'civ-active');
+  box.scrollIntoView({behavior:'smooth',block:'start'});
+  document.getElementById('resultCard').classList.remove('show');
+  document.getElementById('claimField').value='';
+  document.getElementById('charCount').textContent='0';
+}
+
+// ═══════════════════════════════════════════════════════════
+// INSERT
+// ═══════════════════════════════════════════════════════════
+function ins(text){
+  var f=document.getElementById('claimField');
+  if(f.value&&!f.value.endsWith('\n')) f.value+='\n';
+  f.value+=text; f.focus();
+  document.getElementById('charCount').textContent=f.value.length;
+}
+
+document.getElementById('claimField').addEventListener('input',function(){
+  document.getElementById('charCount').textContent=this.value.length;
+});
+
+// ═══════════════════════════════════════════════════════════
+// CLEAR
+// ═══════════════════════════════════════════════════════════
+function clearAll(){
+  document.getElementById('claimField').value='';
+  document.getElementById('charCount').textContent='0';
+  document.getElementById('resultCard').classList.remove('show');
+}
+
+// ═══════════════════════════════════════════════════════════
+// SCORING ENGINE
+// ═══════════════════════════════════════════════════════════
+function scoreCalim(text, proc){
+  var p=text.toLowerCase();
+  var words=p.split(/\s+/).filter(Boolean).length;
+  var chars=text.length;
+
+  // 1. РЕКВІЗИТИ (найменування суду, сторони, адреси, коди)
+  var req1=['суд','позивач','відповідач','адрес','єдрпоу','рнокпп','ціна позову','судовий збір'];
+  var r1h=req1.filter(function(k){return p.includes(k);}).length;
+  var s1=r1h>=7?95:r1h>=5?78:r1h>=3?55:r1h>=1?30:10;
+  // bonus: e-court for commercial
+  if(proc==='comm' && p.includes('єдрпоу')) s1=Math.min(100,s1+5);
+  var c1=s1>=80?'Усі обов\'язкові реквізити присутні, сторони ідентифіковані.'
+    :s1>=55?'Більшість реквізитів є, але деякі відсутні або неповні.'
+    :'Критично бракує реквізитів: суду, сторін, адрес, кодів ЄДРПОУ/РНОКПП.';
+  if(proc==='comm'&&s1<90&&!(p.includes('електронний кабінет')||p.includes('електронний суд')))
+    c1+=' Додайте код ЄДРПОУ для обох сторін.';
+
+  // 2. ФАКТИЧНІ ОБСТАВИНИ ТА ДОКАЗИ
+  var req2=['обставини','договір','дата','підписан','акт','накладна','виплат','платіж','переказ','повідом','претензі','лист','рішення','постанов','свідоцтво','довідка'];
+  var r2h=req2.filter(function(k){return p.includes(k);}).length;
+  var s2=r2h>=6?90:r2h>=4?72:r2h>=2?50:r2h>=1?30:12;
+  if(chars>800) s2=Math.min(100,s2+8);
+  var c2=s2>=80?'Фактичні обставини викладені повно, є посилання на докази.'
+    :s2>=50?'Обставини є, але деталей та доказів бракує.'
+    :'Відсутнє детальне викладення обставин справи. Суд потребує повної картини подій.';
+
+  // 3. ПРАВОВЕ ОБҐРУНТУВАННЯ
+  var req3=['цку','гку','гпк','цпк','ску','зу','закон','ст.','стаття','ч.','п.','кодекс'];
+  var r3h=req3.filter(function(k){return p.includes(k);}).length;
+  var s3=r3h>=5?92:r3h>=3?72:r3h>=2?52:r3h>=1?32:10;
+  var c3=s3>=80?'Правова база обґрунтована, є посилання на конкретні норми закону.'
+    :s3>=50?'Є певне правове обґрунтування, але варто навести більше конкретних статей.'
+    :'Відсутнє правове обґрунтування. Обов\'язково вкажіть статті ЦКУ/ГКУ/ЦПК/ГПК.';
+
+  // 4. ПОЗОВНІ ВИМОГИ
+  var req4=['прошу суд','позовні вимоги','стягнути','визнати','зобов\'язати','скасувати','повернути','поділити','розірвати'];
+  var r4h=req4.filter(function(k){return p.includes(k);}).length;
+  var s4=r4h>=4?92:r4h>=3?75:r4h>=2?55:r4h>=1?35:10;
+  var hasSum=p.match(/\d[\d\s]*[,.]?\d*\s*(грн|гривень|тис\.|млн)/);
+  if(hasSum&&r4h>=1) s4=Math.min(100,s4+8);
+  var c4=s4>=80?'Позовні вимоги сформульовані чітко, є конкретні прохання до суду.'
+    :s4>=50?'Вимоги є, але формулювання потребує уточнення (суми, конкретні дії).'
+    :'Відсутні або нечіткі позовні вимоги. Обов\'язково вкажіть конкретне "Прошу суд:".';
+
+  // 5. ДОДАТКИ ТА ПРОЦЕСУАЛЬНІ ВИМОГИ
+  var req5=['додатки','квитанція','збір','документ','додається','копія','оригінал','розрахунок'];
+  var r5h=req5.filter(function(k){return p.includes(k);}).length;
+  var s5=r5h>=5?90:r5h>=3?70:r5h>=2?50:r5h>=1?30:10;
+  if(words>=150) s5=Math.min(100,s5+8);
+  var c5=s5>=80?'Перелік додатків повний, судовий збір вказано.'
+    :s5>=50?'Є перелік додатків, але може бути неповним.'
+    :'Відсутній перелік додатків та/або підтвердження сплати судового збору.';
+
+  var total=Math.round(s1*0.22+s2*0.22+s3*0.20+s4*0.22+s5*0.14);
+  var cls=total>=80?'great':total>=60?'good':total>=40?'ok':'low';
+  var level=total>=85?'Відмінна заява':total>=70?'Добра заява':total>=50?'Задовільна':total>=30?'Потребує доопрацювання':'Незадовільна';
+  var verdict=total>=85?'Заява відповідає вимогам '+( proc==='comm'?'ГПК':'ЦПК')+' України та може бути прийнята до розгляду.'
+    :total>=70?'Заява в цілому правильна, але потребує окремих уточнень перед поданням.'
+    :total>=50?'Заява має суттєві прогалини, які суд може залишити позов без руху.'
+    :total>=30?'Серйозні порушення вимог процесуального права — необхідне переписування.'
+    :'Заява не відповідає вимогам '+( proc==='comm'?'ГПК':'ЦПК')+' і буде залишена без руху.';
+  var sub=total>=70?'Перевірте розрахунок судового збору та повноту додатків.'
+    :total>=50?'Зверніть увагу на покращений зразок нижче.'
+    :'Скористайтесь зразком заяви як шаблоном.';
+
+  var pros=[];
+  if(s1>=70) pros.push('Реквізити та ідентифікація сторін правильні');
+  if(s2>=70) pros.push('Фактичні обставини викладені з посиланням на докази');
+  if(s3>=70) pros.push('Правове обґрунтування містить конкретні норми закону');
+  if(s4>=70) pros.push('Позовні вимоги сформульовані чітко та конкретно');
+  if(s5>=70) pros.push('Перелік додатків повний, судовий збір вказано');
+  if(pros.length===0) pros.push('Є базова структура позовної заяви');
+  pros=pros.slice(0,3);
+
+  var cons=[];
+  if(s1<60) cons.push(proc==='comm'?'Бракує реквізитів: суд, ЄДРПОУ сторін, ціна позову':'Бракує реквізитів: суду, сторін, кодів РНОКПП/ІПН');
+  if(s2<60) cons.push('Недостатньо детально викладені фактичні обставини');
+  if(s3<60) cons.push('Відсутнє або недостатнє правове обґрунтування (статті закону)');
+  if(s4<60) cons.push('Позовні вимоги нечіткі або відсутні');
+  if(s5<60) cons.push('Неповний перелік додатків або не вказано судовий збір');
+  if(cons.length===0) cons.push('Незначні можливості для покращення');
+  cons=cons.slice(0,3);
+
+  var pref=proc==='comm'?'ГПК':'ЦПК';
+  var analysis='Позовна заява оцінена за 5 критеріями відповідності вимогам '+pref+' України. ';
+  if(total>=75) analysis+='Загалом заява демонструє розуміння процесуальних вимог. ';
+  else if(total>=50) analysis+='Заява має базову структуру, але потребує доопрацювання. ';
+  else analysis+='Заява суттєво порушує вимоги '+pref+' і потребує переопрацювання. ';
+  if(proc==='comm'&&s1<80) analysis+='⚠️ ВАЖЛИВО: у господарській заяві обов\'язково вкажіть наявність/відсутність електронного кабінету в «Електронному суді» (п. 5 ч. 3 ст. 162 ГПК). ';
+  if(s3<60) analysis+='Додайте посилання на конкретні статті '+( proc==='comm'?'ГКУ, ГПК':'ЦКУ, ЦПК')+'. ';
+  if(s4<60) analysis+='Сформулюйте позовні вимоги як конкретні прохання: "Прошу суд: 1. Стягнути... 2. Визнати...". ';
+
+  return {total,cls,level,verdict,sub,
+    criteria:[
+      {name:'Реквізити та сторони',   score:s1,comment:c1},
+      {name:'Обставини та докази',    score:s2,comment:c2},
+      {name:'Правове обґрунтування',  score:s3,comment:c3},
+      {name:'Позовні вимоги',         score:s4,comment:c4},
+      {name:'Додатки та збір',        score:s5,comment:c5}
+    ],
+    analysis,pros,cons,
+    improved: selectedSc?selectedSc.template:'[Оберіть сценарій для отримання зразка]'};
+}
+
+// ═══════════════════════════════════════════════════════════
+// RENDER RESULT
+// ═══════════════════════════════════════════════════════════
+function renderResult(data){
+  var circ=document.getElementById('scoreCircle');
+  circ.className='score-circle '+data.cls;
+  var numEl=document.getElementById('scoreNum'); numEl.textContent='0';
+  var d=0,iv=setInterval(function(){d+=2;if(d>=data.total){d=data.total;clearInterval(iv);}numEl.textContent=d;},16);
+
+  var lv=document.getElementById('scoreLevel');
+  lv.className='score-level '+data.cls;
+  lv.textContent=data.level;
+  document.getElementById('scoreVerdict').textContent=data.verdict;
+  document.getElementById('scoreSub').textContent=data.sub;
+
+  var cg=document.getElementById('critGrid'); cg.innerHTML='';
+  data.criteria.forEach(function(c){
+    var bc=c.score>=80?'bar-great':c.score>=60?'bar-good':c.score>=40?'bar-ok':'bar-low';
+    var nc=c.score>=80?'var(--good)':c.score>=60?'var(--acc)':c.score>=40?'var(--warn)':'var(--bad)';
+    var div=document.createElement('div'); div.className='crit-card';
+    div.innerHTML='<div class="crit-top"><span class="crit-name">'+c.name+'</span><span class="crit-sn" style="color:'+nc+'">'+c.score+'</span></div>'
+      +'<div class="crit-bar-wrap"><div class="crit-bar '+bc+'" style="width:0%"></div></div>'
+      +'<div class="crit-com">'+c.comment+'</div>';
+    cg.appendChild(div);
+    setTimeout(function(){div.querySelector('.crit-bar').style.width=c.score+'%';},120);
+  });
+
+  document.getElementById('analysisBox').textContent=data.analysis;
+  var pl=document.getElementById('prosList'); pl.innerHTML='';
+  data.pros.forEach(function(t){var li=document.createElement('li');li.textContent=t;pl.appendChild(li);});
+  var cl=document.getElementById('consList'); cl.innerHTML='';
+  data.cons.forEach(function(t){var li=document.createElement('li');li.textContent=t;cl.appendChild(li);});
+  document.getElementById('improvedBox').textContent=data.improved;
+
+  document.getElementById('resultCard').classList.add('show');
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth',block:'start'});
+  if(data.total>best){best=data.total;document.getElementById('statBest').textContent=best;}
+}
+
+// ═══════════════════════════════════════════════════════════
+// HISTORY
+// ═══════════════════════════════════════════════════════════
+function addHistory(n, sc, proc){
+  attempts++; document.getElementById('statAttempts').textContent=attempts;
+  histArr.unshift({n,sc:sc?sc.title:'(без сценарію)',proc:proc==='comm'?'ГПК':'ЦПК',time:new Date().toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'})});
+  document.getElementById('historySection').style.display='block';
+  var hl=document.getElementById('histList'); hl.innerHTML='';
+  histArr.slice(0,6).forEach(function(h){
+    var col=h.n>=80?'var(--good)':h.n>=60?'var(--acc)':h.n>=40?'var(--warn)':'var(--bad)';
+    var d=document.createElement('div'); d.className='hist-item';
+    d.innerHTML='<span class="hist-score" style="color:'+col+'">'+h.n+'</span>'
+      +'<div class="hist-info"><div class="hist-sc">'+h.sc+'</div><div class="hist-proc">'+h.proc+' · '+h.time+'</div></div>';
+    hl.appendChild(d);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// LOADING
+// ═══════════════════════════════════════════════════════════
+function runLoading(cb){
+  var lc=curProc;
+  document.getElementById('loadingCard').classList.add('show');
+  var fill=document.getElementById('progFill');
+  fill.className='prog-fill '+lc; fill.style.width='0%';
+  ['ls1','ls2','ls3','ls4','ls5'].forEach(function(s){document.getElementById(s).className='ls';});
+  var i=0;
+  function tick(){
+    if(i<5){
+      if(i>0){var prev=document.getElementById('ls'+i);prev.className='ls done';}
+      var cur=document.getElementById('ls'+(i+1));cur.className='ls active '+lc;
+      fill.style.width=((i+1)/5*100)+'%';
+      i++;stepTimer=setTimeout(tick,680);
+    } else {
+      setTimeout(function(){document.getElementById('loadingCard').classList.remove('show');if(cb)cb();},300);
+    }
+  }
+  tick();
+}
+
+// ═══════════════════════════════════════════════════════════
+// COPY
+// ═══════════════════════════════════════════════════════════
+function copyImproved(){
+  var text=document.getElementById('improvedBox').textContent;
+  var btn=document.getElementById('copyBtn');
+  var done=function(){btn.textContent='Скопійовано ✓';setTimeout(function(){btn.textContent='Скопіювати';},2000);};
+  if(navigator.clipboard){navigator.clipboard.writeText(text).then(done);}
+  else{var t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t);done();}
+}
+
+// ═══════════════════════════════════════════════════════════
+// ANALYZE
+// ═══════════════════════════════════════════════════════════
+function analyze(){
+  if(!selectedSc){alert('Оберіть сценарій перед оцінюванням!');return;}
+  var text=document.getElementById('claimField').value.trim();
+  if(text.length<30){alert('Напишіть текст позовної заяви (мінімум кілька речень).');return;}
+  document.getElementById('resultCard').classList.remove('show');
+  document.getElementById('btnAnalyze').disabled=true;
+  runLoading(function(){
+    document.getElementById('btnAnalyze').disabled=false;
+    var result=scoreCalim(text,curProc);
+    renderResult(result);
+    addHistory(result.total,selectedSc,curProc);
+  });
+}
+
+
+// ── TIPS PANEL ──────────────────────────────────────────────
+function toggleTips(){
+  var panel=document.getElementById('tipsPanel');
+  var btn=document.getElementById('tipToggleBtn');
+  var isOpen=panel.classList.contains('open');
+  panel.classList.toggle('open',!isOpen);
+  btn.classList.toggle('open',!isOpen);
+}
+function tipTab(idx,btn){
+  document.querySelectorAll('.tips-tab').forEach(function(b){b.classList.remove('active');});
+  document.querySelectorAll('.tips-pane').forEach(function(p){p.classList.remove('active');});
+  btn.classList.add('active');
+  document.getElementById('tpane'+idx).classList.add('active');
+}
+
+// init
+renderScenarios();
+</script>
+</body>
+</html>
